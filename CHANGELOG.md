@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Prepared main-branch protection and squash-merge settings with a guarded GitHub
+  CLI activation script; activation requires authenticated repository administration.
+- Added contribution/PR guidelines, CODEOWNERS, GitHub Actions dependency updates,
+  EditorConfig, and CI permissions, immutable action pins, concurrency, and timeouts.
+
 - Established the Phase 0 native C++20/raylib foundation.
 - Added the Phase 1 off-screen 3D scene and GPU ASCII post-processing renderer.
 - Added a single autonomous betta with seeded waypoint swimming, fixed-timestep updates,
