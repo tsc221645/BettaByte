@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Marble",
+  "fish": {
+    "color_pattern": "marble",
+    "body_color": "#EBE4D6",
+    "fin_color": "#E14C5E",
+    "accent_color": "#26479B",
+    "metallic": 0.35
+  }
+}

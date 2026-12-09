@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Yellow",
+  "fish": {
+    "color_pattern": "solid",
+    "body_color": "#EBCD3A",
+    "fin_color": "#EBCD3A",
+    "accent_color": "#FFF3A8",
+    "metallic": 0.2
+  }
+}

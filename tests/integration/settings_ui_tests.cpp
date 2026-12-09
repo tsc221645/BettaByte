@@ -96,32 +96,34 @@ int main() {
     panel.toggle(settings);
     click(790, 95);   // Fish tab.
     click(1120, 190); // Body color swatch.
+    check(panel.editing_color(), "Inspection camera should activate during color selection");
     const auto before_color = settings.fish.body;
     const auto original_fins = settings.fish.fins;
-    click(660, 287); // Green hue.
-    click(620, 230); // Saturated, bright area of the square.
+    click(1088, 287); // Green hue; picker stays inside the settings panel.
+    click(1048, 230); // Saturated, bright area of the square.
     check(settings.fish.body.g > 180 && settings.fish.body.g > settings.fish.body.r &&
               settings.fish.body.g > settings.fish.body.b,
           "HSV square did not select green");
     check(settings.fish.fins == original_fins, "Body picker changed fin color");
-    click(580, 485); // Cancel the color dialog.
+    click(1008, 485); // Cancel the color dialog.
+    check(!panel.editing_color(), "Inspection camera should deactivate when picker closes");
     check(settings.fish.body == before_color && panel.visible,
           "Picker cancel did not restore color");
     click(1120, 190);
-    PlayAutomationEvent({0, 7, {550, 250, 0, 0}});
+    PlayAutomationEvent({0, 7, {978, 250, 0, 0}});
     PlayAutomationEvent({0, 6, {0, 0, 0, 0}});
     draw();
-    PlayAutomationEvent({0, 7, {550, 470, 0, 0}});
+    PlayAutomationEvent({0, 7, {978, 470, 0, 0}});
     draw(); // Drag past bottom: clamp to black.
     PlayAutomationEvent({0, 5, {0, 0, 0, 0}});
     draw();
     check(settings.fish.body == cfg::Rgb{0, 0, 0}, "Square drag did not clamp to black");
-    click(660, 287); // Choose hue even while the value is zero.
-    click(620, 230);
+    click(1088, 287); // Choose hue even while the value is zero.
+    click(1048, 230);
     check(settings.fish.body.g > settings.fish.body.r &&
               settings.fish.body.g > settings.fish.body.b,
           "Picker lost hue after black");
-    click(450, 485); // Done: retain the preview.
+    click(878, 485); // Done: retain the preview.
     check(panel.visible && cfg::load(path, true).settings.fish.body == before_color,
           "Picker wrote settings before Save");
     click(790, 650);
@@ -129,7 +131,7 @@ int main() {
           "Picked color did not persist");
     panel.toggle(settings);
     click(1120, 190);
-    click(660, 350);
+    click(1088, 350);
     panel.toggle(settings); // Esc closes picker before the settings panel.
     check(panel.visible && cfg::load(path, true).settings.fish.body == settings.fish.body,
           "Esc did not cancel the color preview");
@@ -137,17 +139,48 @@ int main() {
     const auto picker_gallery = LoadRenderTexture(1280, 720);
     BeginDrawing();
     BeginTextureMode(picker_gallery);
-    ClearBackground({5, 10, 19, 255});
+    ClearBackground({180, 80, 140, 255}); // Known underlay to verify alpha compositing.
     panel.draw(settings, path);
     EndTextureMode();
     EndDrawing();
     auto picker_image = LoadImageFromTexture(picker_gallery.texture);
     ImageFlipVertical(&picker_image);
+    const auto through_menu = GetImageColor(picker_image, 750, 500);
+    check(through_menu.r > 60 && through_menu.b > 55, "Menu hides the underlying scene");
     check(ExportImage(picker_image, "color-picker-preview.png"), "Picker capture failed");
     UnloadImage(picker_image);
     UnloadRenderTexture(picker_gallery);
     panel.toggle(settings);
     panel.toggle(settings);
+
+    const auto before_appearance = settings;
+    panel.toggle(settings);
+    for (int i = 0; i < 8; ++i) {
+      click(1230, 265);
+      check(static_cast<int>(settings.fish.variety) == (i + 1) % 8,
+            "Variety selector did not cycle");
+    }
+    click(1230, 265); // Crowntail.
+    click(1230, 333); // Apply first common color, without changing anatomy.
+    check(settings.fish.variety == bettabyte::fish::Variety::Crowntail &&
+              settings.fish.color_pattern == bettabyte::fish::Pattern::Solid,
+          "Palette selector changed anatomy");
+    click(800, 430); // Optional elephant ears.
+    check(settings.fish.elephant_ears, "Elephant-ear modifier failed");
+    check(settings.clock == before_appearance.clock, "Fish palette changed the clock");
+    click(790, 650);
+    check(cfg::load(path, true).settings == settings, "Variety and palette were not saved");
+    panel.toggle(settings);
+    click(1230, 265);
+    panel.toggle(settings);
+    check(cfg::load(path, true).settings == settings, "Appearance cancel did not restore settings");
+    panel.toggle(settings);
+    click(1190, 95); // Display tab.
+    const float previous_opacity = settings.display.menu_opacity;
+    click(960, 184); // Opacity slider.
+    check(settings.display.menu_opacity < previous_opacity, "Menu opacity slider failed");
+    panel.toggle(settings);
+    check(settings.display.menu_opacity == previous_opacity, "Opacity preview did not cancel");
 
     std::tm time{};
     auto clock = cfg::Settings{}.clock;

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Green",
+  "fish": {
+    "color_pattern": "solid",
+    "body_color": "#2DB170",
+    "fin_color": "#2DB170",
+    "accent_color": "#9CEDB1",
+    "metallic": 0.55
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Blue",
+  "fish": {
+    "color_pattern": "solid",
+    "body_color": "#2864E4",
+    "fin_color": "#2864E4",
+    "accent_color": "#98CFFF",
+    "metallic": 0.65
+  }
+}

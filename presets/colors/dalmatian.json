@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Dalmatian",
+  "fish": {
+    "color_pattern": "dalmatian",
+    "body_color": "#F09742",
+    "fin_color": "#F1A555",
+    "accent_color": "#7A2C30",
+    "metallic": 0.2
+  }
+}
