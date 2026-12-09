@@ -70,7 +70,21 @@ The test suite currently contains lightweight unit tests and will grow with the 
 
 ## Configuration
 
-Configuration and visual presets use versioned JSON files. Example presets are stored in [`presets/`](presets/). Invalid or outdated configuration files must be handled safely by the application as configuration support expands.
+Press **Esc** to open the settings panel. Preview fish colors, size, swimming,
+ASCII rendering, clock appearance, and display settings immediately. **Guardar**
+saves changes; **Cancelar** or Esc restores the settings from when the panel opened.
+
+Settings use versioned JSON in `%APPDATA%\BettaByte\settings.json` on Windows or
+`$XDG_CONFIG_HOME/bettabyte/settings.json` (otherwise `~/.config/bettabyte/settings.json`)
+on Linux. No file is written until you save. Presets are in [`presets/`](presets/).
+
+```powershell
+.\build\debug\bettabyte.exe --preset crimson
+.\build\debug\bettabyte.exe --config path\settings.json
+```
+
+See [configuration and controls](docs/development/configuration.md) for import/export,
+validation behavior, and testing instructions.
 
 ## Repository layout
 
