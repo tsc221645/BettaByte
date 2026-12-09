@@ -17,6 +17,7 @@
         "speed": { "type": "number", "minimum": 0.3, "maximum": 2, "default": 1 },
         "activity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.65 },
         "vertical_activity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.65 },
+        "roaming": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.9 },
         "animation": { "type": "number", "minimum": 0, "maximum": 2, "default": 1 },
         "pattern": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.7 },
         "rest_min": { "type": "number", "minimum": 0.5, "maximum": 10, "default": 1 },

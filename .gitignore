@@ -26,3 +26,6 @@ CMakeUserPresets.json
 *.jpeg
 *.webm
 *.mp4
+
+# Curated application screenshots are intentionally versioned.
+!/docs/gallery/*.png

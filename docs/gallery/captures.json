@@ -1,0 +1,60 @@
+﻿{
+    "captured_at_utc":  "2026-12-09T23:14:50.0352733Z",
+    "source_revision":  "35db959d7036ee898562527af7a29fe2e1705e0f",
+    "source_has_uncommitted_changes":  true,
+    "configuration":  "debug",
+    "note":  "Actual native application/test renders. Clock in application shots uses local wall time. No desktop screenshot or reference photograph is included.",
+    "captures":  [
+                     {
+                         "file":  "aquarium.png",
+                         "kind":  "application",
+                         "preset":  "colors/butterfly",
+                         "seed":  1337,
+                         "simulated_seconds":  12,
+                         "settings_panel":  false,
+                         "sha256":  "6f6025bbabf9c4b280d4d89cab6c8fbe6731cd5ed18157a8d3adec40c994de43"
+                     },
+                     {
+                         "file":  "swimming-24s.png",
+                         "kind":  "application",
+                         "preset":  "colors/butterfly",
+                         "seed":  1337,
+                         "simulated_seconds":  24,
+                         "settings_panel":  false,
+                         "sha256":  "15d988d7d2a432a1f1201c4b15992bd9fc9088cc981b00794840146e396e1aea"
+                     },
+                     {
+                         "file":  "swimming-40s.png",
+                         "kind":  "application",
+                         "preset":  "colors/butterfly",
+                         "seed":  1337,
+                         "simulated_seconds":  40,
+                         "settings_panel":  false,
+                         "sha256":  "e4c0c019e4a458cd033256e0132de3584774a86d06f6f3ddd48f8501d5b079d0"
+                     },
+                     {
+                         "file":  "settings.png",
+                         "kind":  "application",
+                         "preset":  "varieties/crowntail",
+                         "seed":  1337,
+                         "simulated_seconds":  12,
+                         "settings_panel":  true,
+                         "sha256":  "0a4420766d22076f485edf41b151a06e5466e799d310460c7099688840690d02"
+                     },
+                     {
+                         "file":  "varieties.png",
+                         "kind":  "rendered variety comparison",
+                         "sha256":  "35e201c3b60e75ff6958a5c833eb68636025b9fec2ae441221556e8772d87f4b"
+                     },
+                     {
+                         "file":  "colors.png",
+                         "kind":  "rendered pigment comparison",
+                         "sha256":  "bff0f6e8dcb110435fe55bd71dbefd77e472611da7dbb67266e11a9d18c2c4ec"
+                     },
+                     {
+                         "file":  "clocks.png",
+                         "kind":  "rendered clock comparison at 22:08:35",
+                         "sha256":  "765871f58c2095475d59670c9d367ab819b36f5b2d0eafff5593d79f30ea65b3"
+                     }
+                 ]
+}

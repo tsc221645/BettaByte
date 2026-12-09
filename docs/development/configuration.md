@@ -7,7 +7,8 @@ and Pantalla. Drag the sliders, click toggles, or cycle the clock-position butto
 Window minimum size is 800 by 720 to keep controls usable.
 
 - Pez: size, scale-pattern intensity, and independent body/fin colors.
-- Nado: speed, activity, animation intensity, and minimum/maximum rest duration.
+- Nado: speed, activity, screen roaming, vertical movement, animation intensity,
+  and minimum/maximum rest duration.
 - ASCII: character size, brightness, contrast, monochrome rendering and tint.
 - Reloj: visibility, 12/24-hour format, seconds, AM/PM, reserved swimming space,
   size, position, and separate digit/second colors. AM/PM is hidden in 24-hour mode.
@@ -123,6 +124,29 @@ Seeded variable waypoint distances, rest durations and cruising speeds vary the
 motion. Forward thrust follows bounded heading changes, with speed-dependent body
 waves and independent fins. Wall anticipation supplements the final position clamp.
 This remains stylized steering rather than a biological or fluid simulation.
+
+`fish.roaming` (0 to 1, default 0.9) controls waypoint spread and the likelihood
+of crossing to the opposite side. In **Nado**, adjust **Recorrido por pantalla**
+for this behavior; **Movimiento vertical** controls the height variation separately.
+Most arrivals continue into another leg, with occasional configured rests.
+
+## Captures
+
+Press **F12** to save a PNG in `captures/` relative to the working directory.
+These personal captures are ignored by Git. The [curated gallery](../gallery/README.md)
+contains reviewed application images and comparison sheets; its refresh script
+builds, tests, captures, and records provenance without committing or publishing.
+
+For a single diagnostic capture, run from the repository root:
+
+```powershell
+.\build\debug\bettabyte.exe --preset colors/butterfly --seed 1337 --capture captures/example.png --capture-at 24
+```
+
+`--capture-at` accepts 0 to 600 simulated seconds (default 12). The simulation
+advances in fixed steps and freezes for the still; this is not a performance test.
+Add `--capture-settings` to show the panel. App captures include the local clock;
+identical seeds and simulation times do not guarantee identical image bytes.
 
 ## Verification
 

@@ -35,6 +35,7 @@ int main() {
     expected.clock.seconds = false;
     expected.fish.size = 0.55F;
     expected.fish.vertical_activity = 0.9F;
+    expected.fish.roaming = 0.35F;
     expected.display.menu_opacity = 0.35F;
     expected.fish.body = {200, 40, 90};
     expected.fish.variety = bettabyte::fish::Variety::Alien;
@@ -59,6 +60,12 @@ int main() {
     check(loaded.valid && loaded.settings.fish.size == 0.5F && !loaded.settings.clock.enabled,
           "Partial configuration failed");
     check(loaded.settings.ascii == cfg::Settings{}.ascii, "Missing section lost defaults");
+    check(loaded.settings.fish.roaming == 0.9F, "Older configuration lost roaming default");
+    {
+      std::ofstream stream(file);
+      stream << R"({"fish":{"roaming":4}})";
+    }
+    check(cfg::load(file).settings.fish.roaming == 1, "Roaming was not clamped");
     check(loaded.settings.clock.style == 0,
           "Older configuration must retain the default clock style");
     check(loaded.settings.fish.variety == bettabyte::fish::Variety::Halfmoon &&
