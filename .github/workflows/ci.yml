@@ -61,7 +61,18 @@ jobs:
       - name: Build analysis target
         run: cmake --build build/analysis --parallel
       - name: Run clang-tidy
-        run: git ls-files -z 'src/*.cpp' 'tests/*.cpp' | xargs -0 -r clang-tidy-18 -p build/analysis
+        shell: python
+        run: |
+          import json
+          import subprocess
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          database = json.loads(Path("build/analysis/compile_commands.json").read_text())
+          files = sorted({entry["file"] for entry in database
+                          if any(Path(entry["file"]).resolve().is_relative_to(root / directory)
+                                 for directory in ("src", "tests"))})
+          for source in files:
+              subprocess.run(["clang-tidy-18", "-p", "build/analysis", source], check=True)
       - name: Run tests
         run: ctest --test-dir build/analysis --output-on-failure
 
