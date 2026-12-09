@@ -8,9 +8,15 @@
     "fish": {
       "type": "object",
       "properties": {
+        "variety": { "type": "string", "enum": ["halfmoon", "crowntail", "plakat", "doubletail", "veiltail", "elephant-ear", "alien", "giant-plakat"], "default": "halfmoon" },
+        "color_pattern": { "type": "string", "enum": ["solid", "bicolor", "butterfly", "marble", "dalmatian", "multicolor", "orchid", "dragon", "pineapple"], "default": "bicolor" },
+        "elephant_ears": { "type": "boolean", "default": false },
+        "metallic": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.3 },
+        "accent_color": { "$ref": "#/$defs/color" },
         "size": { "type": "number", "minimum": 0.35, "maximum": 1.1, "default": 0.75 },
         "speed": { "type": "number", "minimum": 0.3, "maximum": 2, "default": 1 },
         "activity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.65 },
+        "vertical_activity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.65 },
         "animation": { "type": "number", "minimum": 0, "maximum": 2, "default": 1 },
         "pattern": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.7 },
         "rest_min": { "type": "number", "minimum": 0.5, "maximum": 10, "default": 1 },
@@ -49,6 +55,7 @@
       "properties": {
         "background": { "$ref": "#/$defs/color" },
         "fps": { "type": "integer", "minimum": 15, "maximum": 120, "default": 60 },
+        "menu_opacity": { "type": "number", "minimum": 0.2, "maximum": 0.9, "default": 0.55 },
         "internal_height": { "type": "integer", "minimum": 180, "maximum": 1080, "default": 540 }
       }
     }

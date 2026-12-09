@@ -29,7 +29,7 @@ void ColorPicker::cancel(config::Rgb &color) {
   drag_ = 0;
 }
 
-void ColorPicker::draw(config::Rgb &color) {
+void ColorPicker::draw(config::Rgb &color, float opacity) {
   if (!visible)
     return;
   const float x =
@@ -73,8 +73,8 @@ void ColorPicker::draw(config::Rgb &color) {
       drag_ = 0;
   }
   opening_ = false;
-  DrawRectangle(static_cast<int>(x) + 5, static_cast<int>(y) + 5, 302, 346, Fade(BLACK, 0.5F));
-  DrawRectangleRec(bounds, {18, 31, 43, 255});
+  DrawRectangle(static_cast<int>(x) + 5, static_cast<int>(y) + 5, 302, 346, Fade(BLACK, 0.12F));
+  DrawRectangleRec(bounds, Fade({18, 31, 43, 255}, opacity));
   DrawRectangleLinesEx(bounds, 1, {101, 205, 183, 255});
   DrawText(label_, static_cast<int>(x) + 18, static_cast<int>(y) + 14, 18, {184, 239, 224, 255});
   DrawRectangleGradientH(static_cast<int>(square.x), static_cast<int>(square.y), 208, 208, WHITE,

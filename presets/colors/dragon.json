@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Dragon Scale",
+  "fish": {
+    "color_pattern": "dragon",
+    "body_color": "#D8E1E2",
+    "fin_color": "#243041",
+    "accent_color": "#284254",
+    "metallic": 1
+  }
+}

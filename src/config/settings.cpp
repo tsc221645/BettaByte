@@ -78,7 +78,15 @@ void validate(Settings &s) {
   range(s.fish.activity, 0.0F, 1.0F, 0.65F);
   range(s.fish.animation, 0.0F, 2.0F, 1.0F);
   range(s.fish.pattern, 0.0F, 1.0F, 0.7F);
+  range(s.fish.metallic, 0.0F, 1.0F, 0.3F);
+  if (static_cast<unsigned int>(s.fish.variety) >=
+      static_cast<unsigned int>(bettabyte::fish::Variety::Count))
+    s.fish.variety = bettabyte::fish::Variety::Halfmoon;
+  if (static_cast<unsigned int>(s.fish.color_pattern) >=
+      static_cast<unsigned int>(bettabyte::fish::Pattern::Count))
+    s.fish.color_pattern = bettabyte::fish::Pattern::Bicolor;
   range(s.fish.rest_min, 0.5F, 10.0F, 1.0F);
+  range(s.fish.vertical_activity, 0.0F, 1.0F, 0.65F);
   range(s.fish.rest_max, s.fish.rest_min, 15.0F, 4.0F);
   range(s.ascii.brightness, 0.5F, 2.5F, 1.45F);
   range(s.ascii.contrast, 0.5F, 2.0F, 1.0F);
@@ -87,9 +95,10 @@ void validate(Settings &s) {
   s.clock.position = std::clamp(s.clock.position, 0, 3);
   s.clock.style = std::clamp(s.clock.style, 0, 3);
   s.display.fps = std::clamp(s.display.fps, 15, 120);
+  range(s.display.menu_opacity, 0.2F, 0.9F, 0.55F);
   s.display.internal_height = std::clamp(s.display.internal_height, 180, 1080);
-  for (auto *c : {&s.fish.body, &s.fish.fins, &s.ascii.tint, &s.clock.primary, &s.clock.secondary,
-                  &s.display.background}) {
+  for (auto *c : {&s.fish.body, &s.fish.fins, &s.fish.accent, &s.ascii.tint, &s.clock.primary,
+                  &s.clock.secondary, &s.display.background}) {
     c->r = std::clamp(c->r, 0, 255);
     c->g = std::clamp(c->g, 0, 255);
     c->b = std::clamp(c->b, 0, 255);
@@ -144,10 +153,33 @@ LoadResult load(const std::filesystem::path &path, bool required) {
     read(fish, "activity", s.fish.activity, repaired);
     read(fish, "animation", s.fish.animation, repaired);
     read(fish, "pattern", s.fish.pattern, repaired);
+    read(fish, "metallic", s.fish.metallic, repaired);
+    read(fish, "elephant_ears", s.fish.elephant_ears, repaired);
+    if (fish.contains("variety")) {
+      const auto parsed = fish["variety"].is_string()
+                              ? bettabyte::fish::parse_variety(fish["variety"].get<std::string>())
+                              : std::nullopt;
+      if (parsed)
+        s.fish.variety = *parsed;
+      else
+        repaired = true;
+    }
+    if (fish.contains("color_pattern")) {
+      const auto parsed =
+          fish["color_pattern"].is_string()
+              ? bettabyte::fish::parse_pattern(fish["color_pattern"].get<std::string>())
+              : std::nullopt;
+      if (parsed)
+        s.fish.color_pattern = *parsed;
+      else
+        repaired = true;
+    }
     read(fish, "rest_min", s.fish.rest_min, repaired);
+    read(fish, "vertical_activity", s.fish.vertical_activity, repaired);
     read(fish, "rest_max", s.fish.rest_max, repaired);
     read_color(fish, "body_color", s.fish.body, repaired);
     read_color(fish, "fin_color", s.fish.fins, repaired);
+    read_color(fish, "accent_color", s.fish.accent, repaired);
     read(ascii, "cell_size", s.ascii.cell_size, repaired);
     read(ascii, "brightness", s.ascii.brightness, repaired);
     read(ascii, "contrast", s.ascii.contrast, repaired);
@@ -164,6 +196,7 @@ LoadResult load(const std::filesystem::path &path, bool required) {
     read_color(clock, "primary", s.clock.primary, repaired);
     read_color(clock, "secondary", s.clock.secondary, repaired);
     read(display, "fps", s.display.fps, repaired);
+    read(display, "menu_opacity", s.display.menu_opacity, repaired);
     read(display, "internal_height", s.display.internal_height, repaired);
     read_color(display, "background", s.display.background, repaired);
     // Compatibility with the starter preset's performance and aquarium sections.
@@ -191,11 +224,17 @@ bool save(const std::filesystem::path &path, const Settings &input, std::string 
   const json root = {{"schema_version", 1},
                      {"fish",
                       {{"size", s.fish.size},
+                       {"variety", std::string(bettabyte::fish::id(s.fish.variety))},
+                       {"color_pattern", std::string(bettabyte::fish::id(s.fish.color_pattern))},
+                       {"elephant_ears", s.fish.elephant_ears},
+                       {"metallic", s.fish.metallic},
+                       {"accent_color", hex(s.fish.accent)},
                        {"speed", s.fish.speed},
                        {"activity", s.fish.activity},
                        {"animation", s.fish.animation},
                        {"pattern", s.fish.pattern},
                        {"rest_min", s.fish.rest_min},
+                       {"vertical_activity", s.fish.vertical_activity},
                        {"rest_max", s.fish.rest_max},
                        {"body_color", hex(s.fish.body)},
                        {"fin_color", hex(s.fish.fins)}}},
@@ -218,6 +257,7 @@ bool save(const std::filesystem::path &path, const Settings &input, std::string 
                        {"secondary", hex(s.clock.secondary)}}},
                      {"display",
                       {{"fps", s.display.fps},
+                       {"menu_opacity", s.display.menu_opacity},
                        {"internal_height", s.display.internal_height},
                        {"background", hex(s.display.background)}}}};
   auto temporary = path;

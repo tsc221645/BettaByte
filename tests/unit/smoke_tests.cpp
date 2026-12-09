@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <iostream>
 
 #include "core/version.h"
 #include "simulation/fish_simulation.h"
@@ -67,5 +68,30 @@ int main() {
   screen_fish.configure(options, minimum, maximum);
   assert((screen_fish.fish().position - before_style.position).length_squared() == 0);
   assert(screen_fish.fish().swim_phase == before_style.swim_phase);
+  auto vertical_range = [&](float activity) {
+    bettabyte::simulation::FishSimulation specimen(1337U);
+    auto preferences = options;
+    preferences.vertical_activity = activity;
+    specimen.configure(preferences, minimum, maximum);
+    float lower = maximum.y, upper = minimum.y;
+    for (int i = 0; i < 24000; ++i) {
+      const auto before = specimen.fish();
+      specimen.update(1.0F / 60.0F);
+      const auto &current = specimen.fish();
+      assert((current.forward - before.forward).length() < 0.02F);
+      assert(current.position.y >= minimum.y && current.position.y <= maximum.y);
+      assert(std::abs(current.forward.y) <=
+             std::sin(bettabyte::fish::maximum_swim_pitch) + 0.0001F);
+      if (i > 1800) {
+        lower = std::min(lower, current.position.y);
+        upper = std::max(upper, current.position.y);
+      }
+    }
+    return upper - lower;
+  };
+  const float calm_vertical = vertical_range(0), active_vertical = vertical_range(1);
+  std::cout << "Vertical travel (world units), calm=" << calm_vertical
+            << ", active=" << active_vertical << std::endl;
+  assert(active_vertical > 1.0F && active_vertical > calm_vertical + 0.2F);
   return 0;
 }

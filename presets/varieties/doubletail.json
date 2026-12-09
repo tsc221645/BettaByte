@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "fish": {
+    "variety": "doubletail",
+    "color_pattern": "bicolor",
+    "body_color": "#397EDE",
+    "fin_color": "#D5345D",
+    "accent_color": "#F3CAD4",
+    "metallic": 0.4
+  }
+}

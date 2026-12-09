@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Black",
+  "fish": {
+    "color_pattern": "solid",
+    "body_color": "#191C25",
+    "fin_color": "#191C25",
+    "accent_color": "#545C70",
+    "metallic": 0.35
+  }
+}

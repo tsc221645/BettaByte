@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "fish": {
+    "variety": "plakat",
+    "color_pattern": "butterfly",
+    "body_color": "#3376E1",
+    "fin_color": "#2B59CF",
+    "accent_color": "#F1EEE6",
+    "metallic": 0.45
+  }
+}

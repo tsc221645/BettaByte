@@ -23,6 +23,17 @@ void FishSimulation::choose_target() {
                           (random_unit() - 0.5F) * extent.z};
   if (random_unit() > settings_.activity)
     target_ = (target_ + fish_.position) * 0.5F;
+  if (random_unit() < settings_.vertical_activity) {
+    // Alternate height bands rather than repeatedly sampling the middle.
+    const bool ascend = fish_.position.y < center.y;
+    const float fraction = ascend ? 0.72F + 0.18F * random_unit() : 0.10F + 0.18F * random_unit();
+    target_.y = bounds_min_.y + (bounds_max_.y - bounds_min_.y) * fraction;
+    // Shorter horizontal legs allow climbs/descents instead of endless long laps.
+    target_.x = fish_.position.x + (target_.x - fish_.position.x) * 0.55F;
+    target_.z = fish_.position.z + (target_.z - fish_.position.z) * 0.5F;
+  } else {
+    target_.y = fish_.position.y + (target_.y - fish_.position.y) * settings_.vertical_activity;
+  }
   cruise_speed_ = 0.38F + random_unit() * 0.38F;
   rest_duration_ = settings_.rest_min + random_unit() * (settings_.rest_max - settings_.rest_min);
   state_time_ = 0.0F;
@@ -61,7 +72,7 @@ void FishSimulation::update(float delta_seconds) {
   Vec3 delta = target_ - fish_.position;
   // Anticipate walls before reaching them; the hard envelope is only a fallback.
   auto avoid = [](float p, float lo, float hi) {
-    constexpr float margin = 0.65F;
+    const float margin = std::min(0.5F, (hi - lo) * 0.12F);
     return std::max(0.0F, margin - (p - lo)) - std::max(0.0F, margin - (hi - p));
   };
   const Vec3 avoidance{avoid(fish_.position.x, bounds_min_.x, bounds_max_.x),
@@ -72,10 +83,13 @@ void FishSimulation::update(float delta_seconds) {
       choose_target();
       fish_.state = FishState::Exploring;
     }
-  } else if (delta.length() < 0.35F || state_time_ > 18.0F / settings_.speed) {
+  } else if (delta.length() < 0.18F || state_time_ > 18.0F / settings_.speed) {
     fish_.state = FishState::Resting;
     state_time_ = 0.0F;
   }
+  // A new target may have been selected when leaving a rest.
+  delta = target_ - fish_.position;
+  const float distance = delta.length();
   delta += avoidance * 5.0F;
 
   // Turn the heading first: thrust always follows the body instead of sliding sideways.
@@ -83,19 +97,27 @@ void FishSimulation::update(float delta_seconds) {
   const float yaw_error = std::remainder(desired_yaw - yaw_, 2.0F * pi);
   const float turn_rate = 0.85F;
   const bool resting = fish_.state == FishState::Resting;
-  if (!resting) {
-    yaw_ += std::clamp(yaw_error, -turn_rate * dt, turn_rate * dt);
-    const float desired_pitch = std::clamp(
-        std::atan2(delta.y, std::sqrt(delta.x * delta.x + delta.z * delta.z)), -0.32F, 0.32F);
-    pitch_ = approach(pitch_, desired_pitch, 0.25F * dt);
-  }
+  const float desired_yaw_rate =
+      resting ? 0.0F : std::clamp(yaw_error * 1.6F, -turn_rate, turn_rate);
+  yaw_rate_ = approach(yaw_rate_, desired_yaw_rate, 1.4F * dt);
+  yaw_ += yaw_rate_ * dt;
+  const float desired_pitch =
+      resting ? 0.0F
+              : std::clamp(std::atan2(delta.y, std::sqrt(delta.x * delta.x + delta.z * delta.z)),
+                           -fish::maximum_swim_pitch, fish::maximum_swim_pitch);
+  pitch_rate_ =
+      approach(pitch_rate_, std::clamp((desired_pitch - pitch_) * 1.8F, -0.4F, 0.4F), 0.8F * dt);
+  pitch_ =
+      std::clamp(pitch_ + pitch_rate_ * dt, -fish::maximum_swim_pitch, fish::maximum_swim_pitch);
   fish_.forward = {std::cos(yaw_) * std::cos(pitch_), std::sin(pitch_),
                    std::sin(yaw_) * std::cos(pitch_)};
   // Gentle propulsion pulses followed by a glide, with slower turns and hover periods.
   const float pulse = 0.5F + 0.5F * std::sin(fish_.swim_phase * 0.65F);
   const float alignment = std::max(0.15F, std::cos(yaw_error));
-  const float desired_speed =
-      resting ? 0.008F : cruise_speed_ * (0.65F + 0.35F * pulse) * alignment * settings_.speed;
+  const float desired_speed = resting
+                                  ? 0.008F
+                                  : cruise_speed_ * (0.65F + 0.35F * pulse) * alignment *
+                                        settings_.speed * std::clamp(distance / 0.9F, 0.25F, 1.0F);
   const float speed = approach(fish_.velocity.length(), desired_speed, 0.4F * dt);
   fish_.velocity = fish_.forward * speed;
   fish_.position += fish_.velocity * dt;

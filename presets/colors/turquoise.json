@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Turquoise",
+  "fish": {
+    "color_pattern": "solid",
+    "body_color": "#26BDBF",
+    "fin_color": "#26BDBF",
+    "accent_color": "#A3F4E6",
+    "metallic": 0.65
+  }
+}
