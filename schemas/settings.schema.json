@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BettaByte settings",
+  "type": "object",
+  "description": "Partial settings are allowed. Missing fields use defaults; unknown fields are ignored by the runtime.",
+  "properties": {
+    "schema_version": { "const": 1 },
+    "fish": {
+      "type": "object",
+      "properties": {
+        "size": { "type": "number", "minimum": 0.35, "maximum": 1.1, "default": 0.75 },
+        "speed": { "type": "number", "minimum": 0.3, "maximum": 2, "default": 1 },
+        "activity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.65 },
+        "animation": { "type": "number", "minimum": 0, "maximum": 2, "default": 1 },
+        "pattern": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.7 },
+        "rest_min": { "type": "number", "minimum": 0.5, "maximum": 10, "default": 1 },
+        "rest_max": { "type": "number", "minimum": 0.5, "maximum": 15, "default": 4 },
+        "body_color": { "$ref": "#/$defs/color" },
+        "fin_color": { "$ref": "#/$defs/color" }
+      }
+    },
+    "ascii": {
+      "type": "object",
+      "properties": {
+        "cell_size": { "type": "integer", "minimum": 3, "maximum": 12, "default": 5 },
+        "brightness": { "type": "number", "minimum": 0.5, "maximum": 2.5, "default": 1.45 },
+        "contrast": { "type": "number", "minimum": 0.5, "maximum": 2, "default": 1 },
+        "monochrome": { "type": "boolean", "default": false },
+        "tint": { "$ref": "#/$defs/color" }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "format24": { "type": "boolean", "default": false },
+        "seconds": { "type": "boolean", "default": true },
+        "am_pm": { "type": "boolean", "default": true },
+        "reserve_space": { "type": "boolean", "default": true },
+        "position": { "type": "integer", "enum": [0, 1, 2, 3], "default": 0 },
+        "style": { "type": "integer", "enum": [0, 1, 2, 3], "default": 0 },
+        "scale": { "type": "number", "minimum": 0.6, "maximum": 1.6, "default": 1 },
+        "primary": { "$ref": "#/$defs/color" },
+        "secondary": { "$ref": "#/$defs/color" }
+      }
+    },
+    "display": {
+      "type": "object",
+      "properties": {
+        "background": { "$ref": "#/$defs/color" },
+        "fps": { "type": "integer", "minimum": 15, "maximum": 120, "default": 60 },
+        "internal_height": { "type": "integer", "minimum": 180, "maximum": 1080, "default": 540 }
+      }
+    }
+  },
+  "$defs": { "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } }
+}

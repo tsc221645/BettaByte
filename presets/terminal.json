@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "ascii": { "monochrome": true, "tint": "#78EA98" },
+  "clock": { "primary": "#78EA98", "secondary": "#45AC72" }
+}

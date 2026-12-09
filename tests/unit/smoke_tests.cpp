@@ -1,3 +1,7 @@
+#ifdef NDEBUG
+#undef NDEBUG // These test assertions must also execute in Release builds.
+#endif
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 
@@ -41,5 +45,27 @@ int main() {
     assert(std::abs(fish.forward.length() - 1.0F) < 0.0001F);
   }
   assert(rested && moved);
+  bettabyte::simulation::FishSimulation screen_fish(1337U);
+  bettabyte::config::Settings::Fish options;
+  const bettabyte::simulation::Vec3 minimum{-3.5F, -1.4F, -0.8F}, maximum{3.5F, 0.5F, 0.8F};
+  screen_fish.configure(options, minimum, maximum);
+  float left = 0, right = 0, low = 0, high = 0;
+  for (int step = 0; step < 36000; ++step) {
+    screen_fish.update(1.0F / 60.0F);
+    const auto p = screen_fish.fish().position;
+    assert(p.x >= minimum.x && p.x <= maximum.x);
+    assert(p.y >= minimum.y && p.y <= maximum.y);
+    assert(p.z >= minimum.z && p.z <= maximum.z);
+    left = std::min(left, p.x);
+    right = std::max(right, p.x);
+    low = std::min(low, p.y);
+    high = std::max(high, p.y);
+  }
+  assert(right - left > 3.0F && high - low > 0.5F);
+  const auto before_style = screen_fish.fish();
+  options.body = {230, 70, 90};
+  screen_fish.configure(options, minimum, maximum);
+  assert((screen_fish.fish().position - before_style.position).length_squared() == 0);
+  assert(screen_fish.fish().swim_phase == before_style.swim_phase);
   return 0;
 }

@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "fish": { "body_color": "#69B7A1", "fin_color": "#BD6C83" },
+  "clock": { "primary": "#C6DFA5", "secondary": "#78AC92" }
+}

@@ -10,6 +10,11 @@ namespace {
 constexpr float pi = 3.14159265F;
 using simulation::Vec3;
 
+Color palette(config::Rgb rgb) {
+  return {static_cast<unsigned char>(rgb.r), static_cast<unsigned char>(rgb.g),
+          static_cast<unsigned char>(rgb.b), 255};
+}
+
 Vec3 cross(Vec3 a, Vec3 b) {
   return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 }
@@ -31,6 +36,7 @@ Color shade(Color color, float light) {
 
 struct Shape {
   const simulation::Fish &fish;
+  const config::Settings::Fish &settings;
   Vec3 forward;
   Vec3 side;
   Vec3 up;
@@ -38,7 +44,7 @@ struct Shape {
   Vector3 point(float x, float y, float z) const {
     const float flex = std::max(0.0F, 0.4F - x);
     const float strength = 0.014F + fish.velocity.length() * 0.085F;
-    z += std::sin(fish.swim_phase + x * 3.0F) * flex * flex * strength;
+    z += std::sin(fish.swim_phase + x * 3.0F) * flex * flex * strength * fish.animation_intensity;
     const auto p = fish.position + (forward * x + up * y + side * z) * fish.size;
     return {p.x, p.y, p.z};
   }
@@ -54,13 +60,17 @@ void triangle(Vector3 a, Vector3 b, Vector3 c, Color color) {
   DrawTriangle3D(c, b, a, lit);
 }
 
-Color membrane(float ray, float radius) {
+Color membrane(float ray, float radius, const config::Settings::Fish &settings) {
   const float ribs = 0.5F + 0.5F * std::cos(ray * 2 * pi * 24.0F);
-  Color color = mix({23, 44, 115, 255}, {60, 133, 241, 255}, 0.35F + 0.65F * ribs);
+  const auto rgb = settings.fins;
+  const Color base{static_cast<unsigned char>(rgb.r), static_cast<unsigned char>(rgb.g),
+                   static_cast<unsigned char>(rgb.b), 255};
+  Color color = shade(base, 0.3F + 0.7F * ribs);
   const float marbling = 0.5F + 0.5F * std::sin(ray * 31.0F + radius * 9.0F);
-  color = mix(color, {166, 76, 185, 255}, marbling * radius * 0.48F);
+  color = mix(color, mix(base, {230, 185, 230, 255}, 0.4F),
+              marbling * radius * 0.48F * settings.pattern);
   const float edge = std::clamp((radius - 0.87F) * 7.7F, 0.0F, 1.0F);
-  return mix(color, {133, 174, 239, 255}, edge * 0.65F);
+  return mix(color, mix(base, WHITE, 0.4F), edge * 0.65F);
 }
 
 void tail(const Shape &shape) {
@@ -73,13 +83,14 @@ void tail(const Shape &shape) {
     const float scallop = 1.0F + 0.025F * std::cos(u * 48 * pi);
     const float sweep = std::sin(shape.fish.swim_phase - 0.9F) * 0.10F;
     return shape.point(-0.94F + std::cos(a) * 1.35F * r * scallop,
-                       std::sin(a) * 1.12F * r * scallop, pleat * 0.065F * r * r + sweep * r);
+                       std::sin(a) * 1.12F * r * scallop,
+                       (pleat * 0.065F * r * r + sweep * r) * shape.fish.animation_intensity);
   };
   for (int i = 0; i < rays; ++i)
     for (int j = 0; j < rings; ++j) {
       const float u = (static_cast<float>(i) + 0.5F) / rays;
       const float r = (static_cast<float>(j) + 0.5F) / rings;
-      const auto color = membrane(u, r);
+      const auto color = membrane(u, r, shape.settings);
       triangle(vertex(i, j), vertex(i + 1, j), vertex(i + 1, j + 1), color);
       triangle(vertex(i, j), vertex(i + 1, j + 1), vertex(i, j + 1), color);
     }
@@ -96,11 +107,12 @@ void ribbon(const Shape &shape, float sign) {
     const float fold = std::sin(u * 38 * pi + r * 4.0F - shape.fish.animation_time * 1.6F);
     const float wave = std::sin(shape.fish.swim_phase + u * 2.0F + sign) * 0.055F;
     return shape.point(attachment + trailing, sign * (0.24F * (1 - u) + 0.11F + height * r),
-                       (fold * 0.05F + wave) * r * r);
+                       (fold * 0.05F + wave) * r * r * shape.fish.animation_intensity);
   };
   for (int i = 0; i < rays; ++i)
     for (int j = 0; j < rings; ++j) {
-      const auto color = membrane(static_cast<float>(i) / rays, static_cast<float>(j) / rings);
+      const auto color =
+          membrane(static_cast<float>(i) / rays, static_cast<float>(j) / rings, shape.settings);
       triangle(vertex(i, j), vertex(i + 1, j), vertex(i + 1, j + 1), color);
       triangle(vertex(i, j), vertex(i + 1, j + 1), vertex(i, j + 1), color);
     }
@@ -144,7 +156,10 @@ void body(const Shape &shape) {
       const float a = 2 * pi * static_cast<float>(j) / segments;
       const float scale =
           0.5F + 0.5F * std::cos(static_cast<float>(i) * 2.4F + static_cast<float>(j % 2) * pi);
-      Color color = mix({22, 65, 135, 255}, {99, 191, 244, 255}, scale * 0.7F + 0.2F);
+      const auto rgb = shape.settings.body;
+      const Color base{static_cast<unsigned char>(rgb.r), static_cast<unsigned char>(rgb.g),
+                       static_cast<unsigned char>(rgb.b), 255};
+      Color color = shade(base, 0.45F + (scale * 0.5F + 0.05F) * shape.settings.pattern);
       color = mix(color, {43, 38, 66, 255}, std::clamp((u - 0.67F) * 2.0F, 0.0F, 0.6F));
       color = shade(color, 0.78F + 0.22F * std::sin(a));
       triangle(vertex(i, j), vertex(i + 1, j), vertex(i + 1, j + 1), color);
@@ -153,12 +168,12 @@ void body(const Shape &shape) {
 }
 } // namespace
 
-void draw_betta(const simulation::Fish &fish) {
+void draw_betta(const simulation::Fish &fish, const config::Settings::Fish &settings) {
   const auto forward = fish.forward.normalized();
   auto side = cross(forward, {0, 1, 0}).normalized();
   if (side.length_squared() < 0.01F)
     side = {0, 0, 1};
-  const Shape shape{fish, forward, side, cross(side, forward).normalized()};
+  const Shape shape{fish, settings, forward, side, cross(side, forward).normalized()};
   tail(shape);
   ribbon(shape, 1);
   ribbon(shape, -1);
@@ -181,15 +196,16 @@ void draw_betta(const simulation::Fish &fish) {
     for (int i = 0; i < 16; ++i) {
       const float a = static_cast<float>(i) * pi / 24;
       const float b = static_cast<float>(i + 1) * pi / 24;
-      const float flutter = 0.07F * std::sin(fish.animation_time * 10.0F + sign);
+      const float flutter =
+          0.07F * std::sin(fish.animation_time * 10.0F + sign) * fish.animation_intensity;
       auto edge = [&](float angle) {
         return shape.point(0.37F - std::sin(angle) * 0.30F, -0.04F - std::cos(angle) * 0.27F,
                            sign * (0.24F + std::sin(angle) * 0.18F + flutter));
       };
-      triangle(root, edge(a), edge(b), {71, 116, 165, 255});
+      triangle(root, edge(a), edge(b), shade(palette(settings.fins), 0.8F));
     }
     triangle(shape.point(0.35F, -0.23F, sign * 0.06F), shape.point(0.03F, -0.80F, sign * 0.08F),
-             shape.point(0.13F, -0.26F, sign * 0.09F), {153, 109, 185, 255});
+             shape.point(0.13F, -0.26F, sign * 0.09F), mix(palette(settings.fins), WHITE, 0.2F));
   }
   DrawLine3D(shape.point(0.955F, 0.10F, -0.04F), shape.point(0.955F, 0.10F, 0.04F),
              {9, 20, 37, 255});

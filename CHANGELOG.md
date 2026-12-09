@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+- Replaced RGB color sliders with a shared visual HSV square and hue strip for
+  fish, ASCII, clock, and background colors, with swatches, hex display, and cancel.
+
+- Added selectable digital ASCII, compact, seven-segment, and analog ASCII clock
+  styles, with live preview, persistence, and style-specific layout bounds.
+
+- Added a live native settings panel for fish, swimming, ASCII, clock, and display
+  controls, with Save/Cancel/Restore and JSON import/export.
+- Added validated user-local settings, a versioned schema, six style presets, and
+  explicit configuration/preset launch arguments using nlohmann/json 3.11.3.
+- Reduced default fish size to 75%, expanded camera-aware swimming bounds, reserved
+  optional clock space, and varied cruising speeds, waypoint distances, and rests.
+- Added configuration recovery/persistence tests and an optional graphics interaction
+  test; enabled simulation assertions in Release builds.
+
 - Prepared main-branch protection and squash-merge settings with a guarded GitHub
   CLI activation script; activation requires authenticated repository administration.
 - Added contribution/PR guidelines, CODEOWNERS, GitHub Actions dependency updates,
