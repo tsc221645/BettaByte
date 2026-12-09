@@ -1,23 +1,97 @@
 # BettaByte
 
-BettaByte is a native C++20/raylib real-time 3D aquarium project with a GPU-first ASCII presentation pipeline.
+BettaByte is a native, offline desktop aquarium simulation built around a real-time 3D scene and a GPU-first ASCII presentation pipeline. The project targets Windows and Linux and is designed to remain lightweight enough for continuous background use.
 
-## Phase 0 status
+## Features
 
-The repository currently contains the project foundation: architecture and requirements documentation, a minimal native window, CMake presets, a smoke test, a starter preset, and CI configuration. The ASCII renderer, fish simulation, and aquarium content are intentionally deferred to later phases.
+- Native C++20 application using raylib and OpenGL 3.3.
+- Real-time 3D rendering through an off-screen framebuffer.
+- GLSL ASCII post-processing with a runtime-generated glyph atlas.
+- Luminance-based glyph selection using the traditional ` .:-=+*#%@` character set.
+- Configurable internal render resolution and character-grid dimensions.
+- Local JSON presets and offline operation.
+- Architecture prepared for autonomous Betta splendens simulation, procedural environments, and platform integrations.
+
+## Technology
+
+- C++20
+- raylib 5.5
+- OpenGL 3.3 Core
+- GLSL
+- CMake
+- JSON configuration
+
+## Requirements
+
+- CMake 3.25 or newer.
+- A compiler with C++20 support.
+- Ninja when using the included CMake presets.
+- Internet access during the first configure if raylib is not installed locally. The application itself does not require network access.
 
 ## Build
 
-Requirements: CMake 3.25+, a C++20 compiler, Ninja, and an internet connection on the first configure when raylib is not installed locally. CMake fetches raylib 5.5 and records it in the build directory; no runtime network access is required.
+From the repository root:
 
-```text
+```powershell
 cmake --preset debug
 cmake --build --preset debug
+```
+
+For a release build:
+
+```powershell
+cmake --preset release
+cmake --build --preset release
+```
+
+To use a compatible system raylib installation instead of fetching raylib:
+
+```powershell
+cmake --preset debug -DBETTABYTE_FETCH_RAYLIB=OFF
+```
+
+## Run
+
+Run the executable from the repository root so it can resolve the shader files:
+
+```powershell
+.\build\debug\bettabyte.exe
+```
+
+The application opens a native window. Close the window using the normal platform close control.
+
+## Test
+
+```powershell
 ctest --preset debug
 ```
 
-To use a system raylib installation, configure with `-DBETTABYTE_FETCH_RAYLIB=OFF`.
+The test suite currently contains lightweight unit tests and will grow with the simulation, configuration, and rendering systems.
 
-## Scope
+## Configuration
 
-See [the project specification](docs/specifications/project-specification.md) and [the roadmap](docs/specifications/development-roadmap.md). Phase 0 must be reviewed before Phase 1 begins.
+Configuration and visual presets use versioned JSON files. Example presets are stored in [`presets/`](presets/). Invalid or outdated configuration files must be handled safely by the application as configuration support expands.
+
+## Repository layout
+
+```text
+src/       Native application and rendering code
+shaders/   GLSL shaders
+presets/   JSON aquarium presets
+tests/     Unit and integration tests
+docs/      Requirements, architecture, ADRs, and development guidance
+```
+
+## Development
+
+Read the relevant documentation in [`docs/`](docs/) before changing architecture or adding dependencies. Use the CMake presets, keep simulation logic independent from graphics APIs, preserve deterministic behavior for fixed seeds, and document measurable performance results.
+
+Formatting and static-analysis configuration is provided through [`.clang-format`](.clang-format), [`.clang-tidy`](.clang-tidy), and the GitHub Actions workflow.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for contribution guidelines. All assets and dependencies must have documented licenses before distribution.
+
+## License
+
+BettaByte is distributed under the [MIT License](LICENSE). Third-party dependencies and assets remain subject to their own licenses; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

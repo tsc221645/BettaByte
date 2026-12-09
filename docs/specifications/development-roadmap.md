@@ -1,7 +1,7 @@
 # Development roadmap
 
 0. Foundation: repository, documentation, CMake, raylib, minimal window, CI. **Current; review required.**
-1. ASCII engine: off-screen 3D scene, glyph atlas, GPU post-process, camera controls, initial benchmark.
+1. ASCII engine: off-screen 3D scene, glyph atlas, GPU post-process, camera controls, initial benchmark. **Implemented increment: scene, atlas, shader, and camera smoke validation complete; benchmark reporting remains.**
 2. First betta: Halfmoon geometry, procedural deformation, smooth swimming, boundaries.
 3. Aquarium: plants, rocks, particles, bubbles, currents, obstacle avoidance, deterministic generation.
 4. Customization: JSON schema, presets, controls, import/export, fish varieties.

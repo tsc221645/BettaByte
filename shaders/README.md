@@ -1,3 +1,3 @@
 # Shader assets
 
-Phase 0 reserves this directory for the GPU ASCII and fish shaders planned for later phases. No rendering shader is claimed as implemented yet.
+Phase 1 includes the GPU ASCII post-process shaders. Fish and environment shaders are planned for later phases.

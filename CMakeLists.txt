@@ -12,12 +12,6 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-if(MSVC)
-  add_compile_options(/W4 /permissive-)
-else()
-  add_compile_options(-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
-endif()
-
 find_package(raylib 5.0 QUIET)
 if(NOT raylib_FOUND AND BETTABYTE_FETCH_RAYLIB)
   set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -40,9 +34,18 @@ add_executable(bettabyte
   src/core/application.cpp
   src/core/application.h
   src/core/version.h
+  src/rendering/ascii_renderer.cpp
+  src/rendering/ascii_renderer.h
+  src/rendering/glyph_atlas.cpp
+  src/rendering/glyph_atlas.h
 )
 target_include_directories(bettabyte PRIVATE src)
 target_link_libraries(bettabyte PRIVATE raylib)
+if(MSVC)
+  target_compile_options(bettabyte PRIVATE /W4 /permissive-)
+else()
+  target_compile_options(bettabyte PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
+endif()
 
 if(WIN32)
   target_link_libraries(bettabyte PRIVATE winmm)
@@ -51,6 +54,11 @@ endif()
 if(BETTABYTE_BUILD_TESTS)
   add_executable(bettabyte_unit_tests tests/unit/smoke_tests.cpp)
   target_include_directories(bettabyte_unit_tests PRIVATE src)
+  if(MSVC)
+    target_compile_options(bettabyte_unit_tests PRIVATE /W4 /permissive-)
+  else()
+    target_compile_options(bettabyte_unit_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
+  endif()
   add_test(NAME bettabyte.unit COMMAND bettabyte_unit_tests)
 endif()
 

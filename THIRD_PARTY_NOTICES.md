@@ -3,3 +3,5 @@
 ## raylib 5.5
 
 BettaByte uses raylib as its native windowing and graphics abstraction. The dependency is fetched by CMake from the official raylib repository when a compatible system installation is unavailable. Consult the raylib distribution and repository license files for the exact terms included in a build.
+
+raylib is distributed under the zlib/libpng license. Its license and copyright notice must remain available with distributed builds.
