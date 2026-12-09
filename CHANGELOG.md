@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- Added adjustable translucent menus and kept the color picker inside the panel
+  so the swimming area remains visible during color changes.
+- Added configurable vertical exploration, alternate height-band destinations,
+  arrival slowing, angular acceleration, and upright rest recovery. Adapted wall
+  margins and view envelopes to preserve room for climbs and descents.
+
+- Added reference-driven Halfmoon, Crowntail, Plakat, Doubletail, Veiltail,
+  Elephant Ear, Alien, and Giant Plakat procedural forms with an optional
+  elephant-ear modifier, live variety selection, and form-aware framing.
+- Added 17 common-color palettes, spatial pigment patterns, accent-color controls,
+  metallic highlights, JSON examples, persistence, and appearance/render tests.
+
 - Replaced RGB color sliders with a shared visual HSV square and hue strip for
   fish, ASCII, clock, and background colors, with swatches, hex display, and cancel.
 
