@@ -34,10 +34,14 @@ add_executable(bettabyte
   src/core/application.cpp
   src/core/application.h
   src/core/version.h
+  src/rendering/betta.cpp
   src/rendering/ascii_renderer.cpp
   src/rendering/ascii_renderer.h
   src/rendering/glyph_atlas.cpp
   src/rendering/glyph_atlas.h
+  src/simulation/fish_simulation.cpp
+  src/simulation/fish_simulation.h
+  src/simulation/vector3.h
 )
 target_include_directories(bettabyte PRIVATE src)
 target_link_libraries(bettabyte PRIVATE raylib)
@@ -46,18 +50,27 @@ if(MSVC)
 else()
   target_compile_options(bettabyte PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
 endif()
+if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  target_link_options(bettabyte PRIVATE -static-libgcc -static-libstdc++)
+endif()
 
 if(WIN32)
   target_link_libraries(bettabyte PRIVATE winmm)
 endif()
 
 if(BETTABYTE_BUILD_TESTS)
-  add_executable(bettabyte_unit_tests tests/unit/smoke_tests.cpp)
+  add_executable(bettabyte_unit_tests
+    tests/unit/smoke_tests.cpp
+    src/simulation/fish_simulation.cpp
+  )
   target_include_directories(bettabyte_unit_tests PRIVATE src)
   if(MSVC)
     target_compile_options(bettabyte_unit_tests PRIVATE /W4 /permissive-)
   else()
     target_compile_options(bettabyte_unit_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
+  endif()
+  if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_link_options(bettabyte_unit_tests PRIVATE -static-libgcc -static-libstdc++)
   endif()
   add_test(NAME bettabyte.unit COMMAND bettabyte_unit_tests)
 endif()

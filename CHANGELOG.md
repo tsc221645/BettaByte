@@ -4,3 +4,18 @@
 
 - Established the Phase 0 native C++20/raylib foundation.
 - Added the Phase 1 off-screen 3D scene and GPU ASCII post-processing renderer.
+- Added a single autonomous betta with seeded waypoint swimming, fixed-timestep updates,
+  gradual turns, propulsion pulses, gliding, and resting periods.
+- Added original procedural body geometry, scale-like surface variation, eyes, gill
+  outlines, mouth detail, and independently animated caudal, dorsal, anal, pectoral,
+  and pelvic fins.
+- Refined the fish-only ASCII presentation with coverage-sorted glyphs and improved
+  blue detail against a black background.
+- Added a local-time ASCII clock with 12-hour digits, seconds, AM/PM, and minute ticks.
+- Fixed ASCII sampler registration across raylib render batches and released GPU
+  resources before closing the window.
+- Statically linked GCC and C++ runtimes for Windows GNU builds to reduce DLL conflicts.
+- Extended simulation checks for determinism, containment, smooth motion, and resting.
+- Added explicit Linux graphics/audio development packages and Windows MSVC setup
+  to CI, pinned formatting/analysis tools to version 18, and formatted C++ sources.
+- Disabled build matrix fail-fast and expanded sanitizer instrumentation to C sources.

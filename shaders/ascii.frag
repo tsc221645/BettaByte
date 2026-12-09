@@ -17,9 +17,10 @@ void main() {
     vec2 sampleUv = (cell + vec2(0.5)) / gridSize;
     vec4 scene = texture(sceneTexture, sampleUv);
     float luminance = dot(scene.rgb, vec3(0.2126, 0.7152, 0.0722));
-    float glyphIndex = floor(clamp(luminance, 0.0, 0.9999) * glyphCount);
+    float glyphIndex = floor(clamp(sqrt(luminance) * 1.25, 0.0, 0.9999) * glyphCount);
     vec2 atlasUv = vec2((glyphIndex + cellUv.x) / glyphCount, cellUv.y);
     float glyph = texture(glyphAtlas, atlasUv).r;
-    vec3 color = scene.rgb * (0.45 + 0.55 * glyph);
-    finalColor = vec4(color * glyph, 1.0) * fragColor;
+    // Lift dark blue detail without illuminating the black background.
+    vec3 color = min(pow(scene.rgb, vec3(0.72)) * 1.45, vec3(1.0)) * glyph;
+    finalColor = vec4(color, 1.0) * fragColor;
 }

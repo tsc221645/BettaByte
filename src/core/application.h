@@ -3,8 +3,8 @@
 namespace bettabyte {
 
 class Application final {
- public:
+public:
   int run() const;
 };
 
-}  // namespace bettabyte
+} // namespace bettabyte
