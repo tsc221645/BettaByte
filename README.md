@@ -2,6 +2,11 @@
 
 BettaByte is a native, offline desktop aquarium simulation built around a real-time 3D scene and a GPU-first ASCII presentation pipeline. The project targets Windows and Linux and is designed to remain lightweight enough for continuous background use.
 
+[![BettaByte ASCII aquarium](docs/gallery/aquarium.png)](docs/gallery/README.md)
+
+See the [project gallery](docs/gallery/README.md) for swimming, varieties, colors,
+clock styles, and settings screenshots. Press F12 in the application to save a capture.
+
 ## Features
 
 - Native C++20 application using raylib and OpenGL 3.3.

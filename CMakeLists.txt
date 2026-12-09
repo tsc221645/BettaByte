@@ -53,6 +53,7 @@ add_executable(bettabyte
   src/ui/color_picker.cpp
   src/ui/clock.cpp
   src/rendering/betta.cpp
+  src/rendering/capture.cpp
   src/rendering/ascii_renderer.cpp
   src/rendering/ascii_renderer.h
   src/rendering/glyph_atlas.cpp

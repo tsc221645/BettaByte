@@ -93,5 +93,27 @@ int main() {
   std::cout << "Vertical travel (world units), calm=" << calm_vertical
             << ", active=" << active_vertical << std::endl;
   assert(active_vertical > 1.0F && active_vertical > calm_vertical + 0.2F);
+  auto horizontal_range = [&](float roaming) {
+    bettabyte::simulation::FishSimulation specimen(1337U);
+    auto preferences = options;
+    preferences.roaming = roaming;
+    specimen.configure(preferences, minimum, maximum);
+    float lower = maximum.x, upper = minimum.x;
+    int moving_steps = 0;
+    for (int i = 0; i < 36000; ++i) {
+      specimen.update(1.0F / 60.0F);
+      const auto &current = specimen.fish();
+      lower = std::min(lower, current.position.x);
+      upper = std::max(upper, current.position.x);
+      moving_steps += current.velocity.length() > 0.1F ? 1 : 0;
+    }
+    std::cout << "Roaming=" << roaming << ", horizontal range=" << upper - lower
+              << ", moving steps=" << moving_steps << '\n';
+    if (roaming == 1)
+      assert(moving_steps > 25200);
+    return upper - lower;
+  };
+  const float local_range = horizontal_range(0), wide_range = horizontal_range(1);
+  assert(wide_range > 4.5F && wide_range > local_range + 1.0F);
   return 0;
 }

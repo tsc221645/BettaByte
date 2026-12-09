@@ -18,6 +18,7 @@ struct Settings {
     float size = 0.75F, speed = 1.0F, activity = 0.65F, animation = 1.0F, pattern = 0.7F;
     float rest_min = 1.0F, rest_max = 4.0F;
     float vertical_activity = 0.65F;
+    float roaming = 0.9F;
     Rgb body{}, fins{60, 133, 241};
     Rgb accent{224, 214, 241};
     bool operator==(const Fish &) const = default;

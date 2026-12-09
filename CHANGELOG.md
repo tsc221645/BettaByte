@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Added configurable screen roaming, longer crossings, diagonal exploration, and
+  fewer arrival pauses while preserving bounded turns and acceleration.
+- Added F12 PNG captures, seeded diagnostic captures at a chosen simulation time,
+  and a reproducible gallery refresh script with image hashes and source metadata.
+
 - Added adjustable translucent menus and kept the color picker inside the panel
   so the swimming area remains visible during color changes.
 - Added configurable vertical exploration, alternate height-band destinations,

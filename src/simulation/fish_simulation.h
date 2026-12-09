@@ -45,6 +45,7 @@ private:
   config::Settings::Fish settings_{};
   float rest_duration_ = 2.0F;
   float cruise_speed_ = 0.5F;
+  unsigned int journey_ = 0;
 };
 
 } // namespace bettabyte::simulation

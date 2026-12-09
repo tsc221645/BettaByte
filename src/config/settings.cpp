@@ -87,6 +87,7 @@ void validate(Settings &s) {
     s.fish.color_pattern = bettabyte::fish::Pattern::Bicolor;
   range(s.fish.rest_min, 0.5F, 10.0F, 1.0F);
   range(s.fish.vertical_activity, 0.0F, 1.0F, 0.65F);
+  range(s.fish.roaming, 0.0F, 1.0F, 0.9F);
   range(s.fish.rest_max, s.fish.rest_min, 15.0F, 4.0F);
   range(s.ascii.brightness, 0.5F, 2.5F, 1.45F);
   range(s.ascii.contrast, 0.5F, 2.0F, 1.0F);
@@ -176,6 +177,7 @@ LoadResult load(const std::filesystem::path &path, bool required) {
     }
     read(fish, "rest_min", s.fish.rest_min, repaired);
     read(fish, "vertical_activity", s.fish.vertical_activity, repaired);
+    read(fish, "roaming", s.fish.roaming, repaired);
     read(fish, "rest_max", s.fish.rest_max, repaired);
     read_color(fish, "body_color", s.fish.body, repaired);
     read_color(fish, "fin_color", s.fish.fins, repaired);
@@ -235,6 +237,7 @@ bool save(const std::filesystem::path &path, const Settings &input, std::string 
                        {"pattern", s.fish.pattern},
                        {"rest_min", s.fish.rest_min},
                        {"vertical_activity", s.fish.vertical_activity},
+                       {"roaming", s.fish.roaming},
                        {"rest_max", s.fish.rest_max},
                        {"body_color", hex(s.fish.body)},
                        {"fin_color", hex(s.fish.fins)}}},

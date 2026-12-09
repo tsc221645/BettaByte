@@ -18,10 +18,15 @@ float FishSimulation::random_unit() {
 
 void FishSimulation::choose_target() {
   const Vec3 center = (bounds_min_ + bounds_max_) * 0.5F;
-  const Vec3 extent = (bounds_max_ - bounds_min_) * 0.78F;
+  const Vec3 extent = (bounds_max_ - bounds_min_) * (0.35F + 0.55F * settings_.roaming);
   target_ = center + Vec3{(random_unit() - 0.5F) * extent.x, (random_unit() - 0.5F) * extent.y,
                           (random_unit() - 0.5F) * extent.z};
-  if (random_unit() > settings_.activity)
+  const bool crossing = (journey_++ % 3U) != 2U && random_unit() < settings_.roaming;
+  if (crossing) {
+    const float fraction =
+        fish_.position.x < center.x ? 0.78F + 0.12F * random_unit() : 0.10F + 0.12F * random_unit();
+    target_.x = bounds_min_.x + (bounds_max_.x - bounds_min_.x) * fraction;
+  } else if (random_unit() > settings_.activity)
     target_ = (target_ + fish_.position) * 0.5F;
   if (random_unit() < settings_.vertical_activity) {
     // Alternate height bands rather than repeatedly sampling the middle.
@@ -29,12 +34,13 @@ void FishSimulation::choose_target() {
     const float fraction = ascend ? 0.72F + 0.18F * random_unit() : 0.10F + 0.18F * random_unit();
     target_.y = bounds_min_.y + (bounds_max_.y - bounds_min_.y) * fraction;
     // Shorter horizontal legs allow climbs/descents instead of endless long laps.
-    target_.x = fish_.position.x + (target_.x - fish_.position.x) * 0.55F;
+    if (!crossing)
+      target_.x = fish_.position.x + (target_.x - fish_.position.x) * 0.55F;
     target_.z = fish_.position.z + (target_.z - fish_.position.z) * 0.5F;
   } else {
     target_.y = fish_.position.y + (target_.y - fish_.position.y) * settings_.vertical_activity;
   }
-  cruise_speed_ = 0.38F + random_unit() * 0.38F;
+  cruise_speed_ = 0.55F + random_unit() * 0.4F;
   rest_duration_ = settings_.rest_min + random_unit() * (settings_.rest_max - settings_.rest_min);
   state_time_ = 0.0F;
 }
@@ -83,9 +89,14 @@ void FishSimulation::update(float delta_seconds) {
       choose_target();
       fish_.state = FishState::Exploring;
     }
-  } else if (delta.length() < 0.18F || state_time_ > 18.0F / settings_.speed) {
-    fish_.state = FishState::Resting;
-    state_time_ = 0.0F;
+  } else if (delta.length() < 0.3F || state_time_ > 24.0F / settings_.speed) {
+    if (random_unit() < 0.2F + (1 - settings_.activity) * 0.45F) {
+      fish_.state = FishState::Resting;
+      state_time_ = 0.0F;
+    } else {
+      choose_target();
+      fish_.state = FishState::Swimming;
+    }
   }
   // A new target may have been selected when leaving a rest.
   delta = target_ - fish_.position;
@@ -116,7 +127,7 @@ void FishSimulation::update(float delta_seconds) {
   const float alignment = std::max(0.15F, std::cos(yaw_error));
   const float desired_speed = resting
                                   ? 0.008F
-                                  : cruise_speed_ * (0.65F + 0.35F * pulse) * alignment *
+                                  : cruise_speed_ * (0.78F + 0.22F * pulse) * alignment *
                                         settings_.speed * std::clamp(distance / 0.9F, 0.25F, 1.0F);
   const float speed = approach(fish_.velocity.length(), desired_speed, 0.4F * dt);
   fish_.velocity = fish_.forward * speed;

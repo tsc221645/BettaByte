@@ -167,6 +167,7 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
   case 1:
     slider("Velocidad", s.fish.speed, 0.3F, 2);
     slider("Actividad", s.fish.activity, 0, 1);
+    slider("Recorrido por pantalla", s.fish.roaming, 0, 1);
     slider("Animacion", s.fish.animation, 0, 2);
     slider("Movimiento vertical", s.fish.vertical_activity, 0, 1);
     slider("Pausa minima (s)", s.fish.rest_min, 0.5F, 10);
