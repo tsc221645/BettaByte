@@ -1,0 +1,27 @@
+/build/
+.vs/
+.vscode/
+compile_commands.json
+CMakeUserPresets.json
+*.user
+*.suo
+
+# Generated documentation and reports
+/docs/_generated/
+/docs/generated/
+/docs/performance/reports/
+/docs/testing/reports/
+
+# Generated benchmark and test artifacts
+/benchmarks/results/
+/benchmarks/output/
+/test-results/
+
+# Generated screenshots and recordings
+/screenshots/
+/captures/
+*.png
+*.jpg
+*.jpeg
+*.webm
+*.mp4

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "Midnight",
+  "fish": { "body_color": "#4D5CFF", "fin_color": "#A44DFF", "speed": 1.0 },
+  "aquarium": { "background": "#05070D", "plant_density": 0.15, "rock_density": 0.15 },
+  "ascii": { "charset": " .:-=+*#%@", "monochrome": false, "contrast": 1.0 },
+  "performance": { "target_fps": 30, "power_saving": false }
+}

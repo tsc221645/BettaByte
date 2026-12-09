@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake --preset debug
+      - name: Build
+        run: cmake --build --preset debug --parallel
+      - name: Test
+        run: ctest --preset debug
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check formatting
+        shell: bash
+        run: |
+          files=$(git ls-files '*.cpp' '*.h')
+          test -z "$files" || clang-format --dry-run --Werror $files
+      - name: Configure analysis build
+        run: cmake -S . -B build/analysis -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DBETTABYTE_BUILD_TESTS=ON
+      - name: Build analysis target
+        run: cmake --build build/analysis --parallel
+      - name: Run clang-tidy
+        run: clang-tidy -p build/analysis src/main.cpp src/core/application.cpp
+      - name: Run tests
+        run: ctest --test-dir build/analysis --output-on-failure
+
+  sanitizer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AddressSanitizer and UndefinedBehaviorSanitizer
+        run: >-
+          cmake -S . -B build/sanitizers -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+          -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+          -DBETTABYTE_BUILD_TESTS=ON
+      - name: Build
+        run: cmake --build build/sanitizers --parallel
+      - name: Test
+        run: ctest --test-dir build/sanitizers --output-on-failure
