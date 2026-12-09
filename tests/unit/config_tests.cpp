@@ -34,7 +34,14 @@ int main() {
     expected.clock.style = 3;
     expected.clock.seconds = false;
     expected.fish.size = 0.55F;
+    expected.fish.vertical_activity = 0.9F;
+    expected.display.menu_opacity = 0.35F;
     expected.fish.body = {200, 40, 90};
+    expected.fish.variety = bettabyte::fish::Variety::Alien;
+    expected.fish.color_pattern = bettabyte::fish::Pattern::Marble;
+    expected.fish.accent = {70, 180, 120};
+    expected.fish.elephant_ears = true;
+    expected.fish.metallic = 0.85F;
     expected.ascii.contrast = 1.7F;
     std::string error;
     check(cfg::save(file, expected, error), "Save failed");
@@ -54,6 +61,27 @@ int main() {
     check(loaded.settings.ascii == cfg::Settings{}.ascii, "Missing section lost defaults");
     check(loaded.settings.clock.style == 0,
           "Older configuration must retain the default clock style");
+    check(loaded.settings.fish.variety == bettabyte::fish::Variety::Halfmoon &&
+              loaded.settings.fish.color_pattern == bettabyte::fish::Pattern::Bicolor,
+          "Old fish configuration lost defaults");
+    for (int variety = 0; variety < static_cast<int>(bettabyte::fish::Variety::Count); ++variety)
+      for (int pattern = 0; pattern < static_cast<int>(bettabyte::fish::Pattern::Count);
+           ++pattern) {
+        expected.fish.variety = static_cast<bettabyte::fish::Variety>(variety);
+        expected.fish.color_pattern = static_cast<bettabyte::fish::Pattern>(pattern);
+        check(cfg::save(file, expected, error), "Appearance save failed");
+        check(cfg::load(file).settings == expected, "Appearance round trip failed");
+      }
+    {
+      std::ofstream stream(file);
+      stream << R"({"fish":{"variety":"unknown","color_pattern":42,"metallic":99}})";
+    }
+    loaded = cfg::load(file);
+    check(loaded.valid && !loaded.message.empty() &&
+              loaded.settings.fish.variety == bettabyte::fish::Variety::Halfmoon &&
+              loaded.settings.fish.color_pattern == bettabyte::fish::Pattern::Bicolor &&
+              loaded.settings.fish.metallic == 1,
+          "Invalid appearance IDs did not recover");
     for (int style = 0; style < 4; ++style) {
       expected.clock.style = style;
       check(cfg::save(file, expected, error), "Style save failed");

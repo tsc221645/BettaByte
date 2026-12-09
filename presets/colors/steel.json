@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Steel",
+  "fish": {
+    "color_pattern": "solid",
+    "body_color": "#809AB9",
+    "fin_color": "#809AB9",
+    "accent_color": "#DAE8F5",
+    "metallic": 0.85
+  }
+}

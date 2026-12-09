@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Orchid",
+  "fish": {
+    "color_pattern": "orchid",
+    "body_color": "#12151F",
+    "fin_color": "#12151F",
+    "accent_color": "#498BEC",
+    "metallic": 0.45
+  }
+}

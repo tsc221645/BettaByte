@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Multicolor",
+  "fish": {
+    "color_pattern": "multicolor",
+    "body_color": "#E0DBCA",
+    "fin_color": "#D03B5D",
+    "accent_color": "#2773C6",
+    "metallic": 0.45
+  }
+}

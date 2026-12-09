@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Pineapple",
+  "fish": {
+    "color_pattern": "pineapple",
+    "body_color": "#ECCD4A",
+    "fin_color": "#E8BA3E",
+    "accent_color": "#2B261D",
+    "metallic": 0.4
+  }
+}

@@ -41,6 +41,7 @@ private:
   float state_time_ = 0.0F;
   float yaw_ = 0.0F;
   float pitch_ = 0.0F;
+  float yaw_rate_ = 0.0F, pitch_rate_ = 0.0F;
   config::Settings::Fish settings_{};
   float rest_duration_ = 2.0F;
   float cruise_speed_ = 0.5F;

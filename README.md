@@ -74,6 +74,12 @@ Press **Esc** to open the settings panel. Preview fish colors, size, swimming,
 ASCII rendering, clock appearance, and display settings immediately. **Guardar**
 saves changes; **Cancelar** or Esc restores the settings from when the panel opened.
 
+The Pez tab includes eight selectable betta forms, an optional elephant-ear fin
+modifier, and 17 common-color palettes. Variety and color are independent; the
+visual picker also lets you customize body, fins, and accent colors. See
+[betta varieties and colors](docs/development/betta-varieties.md) for the reference
+mapping, patterns, and JSON examples.
+
 Settings use versioned JSON in `%APPDATA%\BettaByte\settings.json` on Windows or
 `$XDG_CONFIG_HOME/bettabyte/settings.json` (otherwise `~/.config/bettabyte/settings.json`)
 on Linux. No file is written until you save. Presets are in [`presets/`](presets/).

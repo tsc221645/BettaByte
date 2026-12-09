@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "Orange",
+  "fish": {
+    "color_pattern": "solid",
+    "body_color": "#F17723",
+    "fin_color": "#F17723",
+    "accent_color": "#FFD382",
+    "metallic": 0.2
+  }
+}

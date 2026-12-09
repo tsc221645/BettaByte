@@ -13,6 +13,23 @@ Window minimum size is 800 by 720 to keep controls usable.
   size, position, and separate digit/second colors. AM/PM is hidden in 24-hour mode.
 - Pantalla: target FPS, internal render height, and background color.
 
+Pantalla also includes Opacidad del menu (0.2 to 0.9, default 0.55). The panel and
+control backgrounds are translucent while text and color swatches remain clear.
+The picker opens inside the panel rather than covering the open swimming area.
+Its color square and hue strip stay opaque so the background cannot distort the
+color being selected. The setting persists as `display.menu_opacity`.
+
+During color selection the inspection camera follows the swimming fish into the
+clear area left of the panel. Closing the picker returns the view smoothly; it
+does not reset or teleport the simulated fish.
+
+Nado includes Movimiento vertical (`fish.vertical_activity`, 0 to 1, default 0.65).
+Higher values favor destinations in alternating upper/lower bands with shorter
+horizontal legs. Lower values favor level swimming; wall avoidance can still
+adjust height. Arriving fish slow down, heading changes have acceleration limits,
+and resting fish gradually level out. Increasing the setting does not add a fixed
+up/down sine wave or move the fish outside its safe viewing envelope.
+
 Click any color swatch or Cambiar row to open the visual picker. The square controls
 saturation (left to right) and brightness (bottom to top); the vertical rainbow
 strip selects hue. Dragging previews the color immediately. The swatch and hex
@@ -24,6 +41,17 @@ the preview; the same click does not activate controls behind it. While the pick
 is open, Esc closes it first; a second Esc cancels the whole settings panel.
 Guardar in the main panel is still required to persist changes. No JSON format
 change is needed: colors remain `#RRGGBB` in configuration files.
+
+The Pez tab also has previous/next controls for variety, pigment pattern, and common
+color palette, plus an accent-color picker, metallic-highlight intensity, and an
+Elephant Ear modifier. Applying a common-color palette changes only pigmentation,
+not variety, swimming, clock, or display settings. Manual color changes show the
+palette as Personalizada. See [the variety guide](betta-varieties.md) for details.
+
+New optional version-1 fish fields are `variety`, `color_pattern`, `accent_color`,
+`metallic`, and `elephant_ears`. Old files remain valid with Halfmoon/Bicolor defaults.
+Variety and pattern IDs are stable lowercase strings, as listed in the schema.
+Unknown IDs report a repair diagnostic and retain defaults.
 
 Changes preview immediately. Guardar saves and closes the panel. Cancelar/Esc
 restores the opening snapshot without restarting simulation. Restaurar previews

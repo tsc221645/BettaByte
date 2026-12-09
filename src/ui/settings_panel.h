@@ -8,6 +8,7 @@ public:
   void toggle(config::Settings &settings);
   void draw(config::Settings &settings, const std::filesystem::path &save_path);
   bool visible = false;
+  [[nodiscard]] bool editing_color() const { return visible && picker_.visible; }
   std::string message;
 
 private:

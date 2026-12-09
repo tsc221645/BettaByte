@@ -1,5 +1,6 @@
 #pragma once
 
+#include "fish/variety.h"
 #include <filesystem>
 #include <string>
 
@@ -10,9 +11,15 @@ struct Rgb {
 };
 struct Settings {
   struct Fish {
+    bettabyte::fish::Variety variety = bettabyte::fish::Variety::Halfmoon;
+    bettabyte::fish::Pattern color_pattern = bettabyte::fish::Pattern::Bicolor;
+    bool elephant_ears = false;
+    float metallic = 0.3F;
     float size = 0.75F, speed = 1.0F, activity = 0.65F, animation = 1.0F, pattern = 0.7F;
     float rest_min = 1.0F, rest_max = 4.0F;
+    float vertical_activity = 0.65F;
     Rgb body{}, fins{60, 133, 241};
+    Rgb accent{224, 214, 241};
     bool operator==(const Fish &) const = default;
   } fish;
   struct Ascii {
@@ -31,6 +38,7 @@ struct Settings {
     bool operator==(const Clock &) const = default;
   } clock;
   struct Display {
+    float menu_opacity = 0.55F;
     Rgb background{0, 0, 0};
     int fps = 60, internal_height = 540;
     bool operator==(const Display &) const = default;

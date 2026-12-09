@@ -1,4 +1,5 @@
 #include "ui/settings_panel.h"
+#include "fish/color_presets.h"
 
 #include <algorithm>
 #include <cmath>
@@ -8,18 +9,19 @@
 
 namespace bettabyte::ui {
 namespace {
-constexpr Color panel{13, 22, 32, 245}, accent{112, 227, 198, 255}, text{206, 218, 229, 255};
-bool draw_button(Rectangle bounds, const char *label, bool enabled) {
+constexpr Color panel{13, 22, 32, 255}, accent{112, 227, 198, 255}, text{206, 218, 229, 255};
+bool draw_button(Rectangle bounds, const char *label, bool enabled, float opacity) {
   const bool hover = enabled && CheckCollisionPointRec(GetMousePosition(), bounds);
-  DrawRectangleRec(bounds, hover ? Color{40, 77, 84, 255} : Color{26, 43, 55, 255});
+  DrawRectangleRec(bounds, Fade(hover ? Color{40, 77, 84, 255} : Color{26, 43, 55, 255}, opacity));
   DrawRectangleLinesEx(bounds, 1, hover ? accent : Color{47, 75, 88, 255});
   DrawText(label, static_cast<int>(bounds.x) + 7, static_cast<int>(bounds.y) + 7, 14, text);
   return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 config::Rgb &color_field(config::Settings &settings, int index) {
-  const std::array<config::Rgb *, 6> colors{
-      &settings.fish.body,     &settings.fish.fins,       &settings.ascii.tint,
-      &settings.clock.primary, &settings.clock.secondary, &settings.display.background};
+  const std::array<config::Rgb *, 7> colors{&settings.fish.body,       &settings.fish.fins,
+                                            &settings.ascii.tint,      &settings.clock.primary,
+                                            &settings.clock.secondary, &settings.display.background,
+                                            &settings.fish.accent};
   return *colors[static_cast<std::size_t>(index)];
 }
 } // namespace
@@ -43,12 +45,13 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
   if (!visible)
     return;
   const bool blocked = picker_.visible;
+  const float control_opacity = std::clamp(s.display.menu_opacity + 0.1F, 0.3F, 0.95F);
   auto button = [&](Rectangle bounds, const char *label) {
-    return draw_button(bounds, label, !blocked);
+    return draw_button(bounds, label, !blocked, control_opacity);
   };
   const float x = static_cast<float>(GetScreenWidth()) - 552.0F, y = 16.0F;
   const float height = static_cast<float>(GetScreenHeight()) - 32.0F;
-  DrawRectangleRec({x, y, 536, height}, panel);
+  DrawRectangleRec({x, y, 536, height}, Fade(panel, s.display.menu_opacity));
   DrawText("BETTABYTE / AJUSTES", static_cast<int>(x) + 18, 32, 20, accent);
   DrawText("Vista previa en vivo | Esc cancela", static_cast<int>(x) + 18, 58, 12, text);
   const char *tabs[]{"Pez", "Nado", "ASCII", "Reloj", "Pantalla"};
@@ -73,7 +76,7 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
     if (!blocked && active_slider_ == id && IsMouseButtonDown(MOUSE_BUTTON_LEFT))
       value = low +
               (high - low) * std::clamp((GetMousePosition().x - track.x) / track.width, 0.0F, 1.0F);
-    DrawRectangleRec(track, {37, 57, 69, 255});
+    DrawRectangleRec(track, Fade({37, 57, 69, 255}, control_opacity));
     DrawRectangleRec({track.x, track.y, track.width * (value - low) / (high - low), track.height},
                      accent);
     DrawText(TextFormat("%.2f", static_cast<double>(value)), static_cast<int>(x) + 454,
@@ -97,7 +100,7 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
       color_target_ = target;
       active_slider_ = -1;
       editing_path_ = false;
-      picker_.open(c, label, {x - 318, row});
+      picker_.open(c, label, {x + 110, row});
     }
     DrawRectangle(static_cast<int>(x) + 462, static_cast<int>(row) + 5, 32, 20,
                   {static_cast<unsigned char>(c.r), static_cast<unsigned char>(c.g),
@@ -110,11 +113,62 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
     slider("Patron de escamas", s.fish.pattern, 0, 1);
     color("Cuerpo", 0);
     color("Aletas", 1);
+    {
+      auto variety = static_cast<int>(s.fish.variety);
+      const int count = static_cast<int>(fish::variety_names.size());
+      if (button({x + 18, row, 36, 28}, "<"))
+        variety = (variety + count - 1) % count;
+      if (button({x + 472, row, 36, 28}, ">"))
+        variety = (variety + 1) % count;
+      s.fish.variety = static_cast<fish::Variety>(variety);
+      DrawText(TextFormat("Variedad: %s", fish::variety_names[static_cast<std::size_t>(variety)]),
+               static_cast<int>(x) + 66, static_cast<int>(row) + 7, 14, text);
+      row += 34;
+      auto pattern = static_cast<int>(s.fish.color_pattern);
+      const int patterns = static_cast<int>(fish::pattern_names.size());
+      if (button({x + 18, row, 36, 28}, "<"))
+        pattern = (pattern + patterns - 1) % patterns;
+      if (button({x + 472, row, 36, 28}, ">"))
+        pattern = (pattern + 1) % patterns;
+      s.fish.color_pattern = static_cast<fish::Pattern>(pattern);
+      DrawText(TextFormat("Patron: %s", fish::pattern_names[static_cast<std::size_t>(pattern)]),
+               static_cast<int>(x) + 66, static_cast<int>(row) + 7, 14, text);
+      row += 34;
+      auto palette = fish::selected_color_preset(s.fish);
+      const int palettes = static_cast<int>(fish::color_presets().size());
+      if (button({x + 18, row, 36, 28}, "<")) {
+        palette = palette < 0 ? palettes - 1 : (palette + palettes - 1) % palettes;
+        fish::apply_color_preset(s.fish, static_cast<std::size_t>(palette));
+      }
+      if (button({x + 472, row, 36, 28}, ">")) {
+        palette = (palette + 1) % palettes;
+        fish::apply_color_preset(s.fish, static_cast<std::size_t>(palette));
+      }
+      DrawText(TextFormat("Paleta: %s",
+                          palette < 0
+                              ? "Personalizada"
+                              : fish::color_presets()[static_cast<std::size_t>(palette)].name),
+               static_cast<int>(x) + 66, static_cast<int>(row) + 7, 14, text);
+      row += 34;
+    }
+    color("Acento / borde", 6);
+    slider("Brillo metalico", s.fish.metallic, 0, 1);
+    {
+      bool ears = s.fish.elephant_ears || s.fish.variety == fish::Variety::ElephantEar;
+      const bool before = ears;
+      toggle("Aletas pectorales Elephant Ear", ears);
+      if (before != ears) {
+        s.fish.elephant_ears = ears;
+        if (!ears && s.fish.variety == fish::Variety::ElephantEar)
+          s.fish.variety = fish::Variety::Halfmoon;
+      }
+    }
     break;
   case 1:
     slider("Velocidad", s.fish.speed, 0.3F, 2);
     slider("Actividad", s.fish.activity, 0, 1);
     slider("Animacion", s.fish.animation, 0, 2);
+    slider("Movimiento vertical", s.fish.vertical_activity, 0, 1);
     slider("Pausa minima (s)", s.fish.rest_min, 0.5F, 10);
     slider("Pausa maxima (s)", s.fish.rest_max, 0.5F, 15);
     break;
@@ -153,6 +207,7 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
   case 4:
     integer("FPS objetivo", s.display.fps, 15, 120);
     integer("Resolucion interna (alto)", s.display.internal_height, 180, 1080);
+    slider("Opacidad del menu", s.display.menu_opacity, 0.2F, 0.9F);
     color("Fondo", 5);
     break;
   }
@@ -188,7 +243,7 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
     if (IsKeyPressed(KEY_ENTER))
       editing_path_ = false;
   }
-  DrawRectangleRec(field, {21, 35, 45, 255});
+  DrawRectangleRec(field, Fade({21, 35, 45, 255}, control_opacity));
   BeginScissorMode(static_cast<int>(field.x) + 4, static_cast<int>(field.y),
                    static_cast<int>(field.width) - 8, 25);
   DrawText(exchange_path_.data(), static_cast<int>(field.x) + 4, static_cast<int>(field.y) + 6, 12,
@@ -237,6 +292,7 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
   BeginScissorMode(static_cast<int>(x) + 18, static_cast<int>(footer) + 119, 490, 30);
   DrawText(message.c_str(), static_cast<int>(x) + 18, static_cast<int>(footer) + 119, 12, accent);
   EndScissorMode();
-  picker_.draw(color_field(s, color_target_));
+  picker_.draw(color_field(s, color_target_),
+               std::clamp(s.display.menu_opacity + 0.15F, 0.35F, 0.95F));
 }
 } // namespace bettabyte::ui

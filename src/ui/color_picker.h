@@ -9,7 +9,7 @@ public:
   bool visible = false;
   void open(config::Rgb color, const char *label, Vector2 origin);
   void cancel(config::Rgb &color);
-  void draw(config::Rgb &color);
+  void draw(config::Rgb &color, float opacity = 0.75F);
 
 private:
   config::Rgb original_{};

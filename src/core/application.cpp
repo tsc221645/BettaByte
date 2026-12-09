@@ -65,12 +65,26 @@ int Application::run(int argc, char **argv) const {
       }
       const int width = GetScreenWidth(), height = GetScreenHeight();
       const float aspect = static_cast<float>(width) / static_cast<float>(std::max(1, height));
-      // Conservative full-fish envelope at the closest permitted depth, including fins.
-      const float half_height = std::tan(20.0F * DEG2RAD) * 9.2F;
+      const auto envelope = fish::envelope(settings.fish.variety, settings.fish.elephant_ears);
+      float clock_fraction = 0;
+      if (settings.clock.enabled && settings.clock.reserve_space) {
+        const auto bounds = ui::clock_bounds(settings.clock, width, height);
+        clock_fraction =
+            std::clamp((bounds.height + 36.0F) / static_cast<float>(height), 0.0F, 0.65F);
+      }
+      // Include protruding pectorals in the nearest-depth estimate. Zoom out only
+      // when a large form or clock would leave no safe swimming area.
+      const float near_depth = 9.2F - envelope.z * settings.fish.size;
+      const float half_height =
+          std::max({std::tan(20.0F * DEG2RAD) * near_depth,
+                    (envelope.y * settings.fish.size + 0.85F) / (1 - clock_fraction),
+                    (envelope.x * settings.fish.size + 0.4F) / aspect});
+      camera.position.z =
+          half_height / std::tan(20.0F * DEG2RAD) + 0.8F + envelope.z * settings.fish.size;
       const float horizontal =
-          std::max(0.25F, half_height * aspect - 2.55F * settings.fish.size - 0.15F);
-      float bottom = -half_height + 1.9F * settings.fish.size + 0.15F;
-      float top = half_height - 1.9F * settings.fish.size - 0.15F;
+          std::max(0.25F, half_height * aspect - envelope.x * settings.fish.size - 0.15F);
+      float bottom = -half_height + envelope.y * settings.fish.size + 0.15F;
+      float top = half_height - envelope.y * settings.fish.size - 0.15F;
       if (settings.clock.enabled && settings.clock.reserve_space) {
         const auto bounds = ui::clock_bounds(settings.clock, width, height);
         const float reserve =
@@ -91,6 +105,25 @@ int Application::run(int argc, char **argv) const {
         simulation.update(static_cast<float>(step));
         accumulator -= step;
       }
+      // Follow the actual simulated fish into the clear area during color editing.
+      // Only the inspection camera moves; simulation state and animation continue.
+      float look_x = 0, look_y = 0;
+      if (panel.editing_color()) {
+        const float clear_width = std::max(200.0F, static_cast<float>(width) - 552.0F);
+        const float fit =
+            envelope.x * settings.fish.size * static_cast<float>(width) / (clear_width * 0.85F);
+        camera.position.z =
+            std::max(camera.position.z, 0.8F + fit / (std::tan(20.0F * DEG2RAD) * aspect));
+        const auto position = simulation.fish().position;
+        const float view_height = std::tan(20.0F * DEG2RAD) * (camera.position.z - position.z);
+        look_x = position.x + view_height * aspect * (1 - clear_width / static_cast<float>(width));
+        look_y = position.y + view_height * 0.1F;
+      }
+      const float blend = 1 - std::exp(-8 * std::min(GetFrameTime(), 0.25F));
+      camera.position.x += (look_x - camera.position.x) * blend;
+      camera.position.y += (look_y - camera.position.y) * blend;
+      camera.target.x = camera.position.x;
+      camera.target.y = camera.position.y;
       ascii.configure(settings, width, height);
       ascii.begin_scene();
       ClearBackground(BLACK);
@@ -102,7 +135,8 @@ int Application::run(int argc, char **argv) const {
       ClearBackground(BLACK);
       ascii.draw();
       ui::draw_clock(settings.clock);
-      DrawText("ESC  ajustes", 18, height - 24, 12, {82, 136, 132, 255});
+      DrawText(panel.editing_color() ? "Vista de color | ESC cancelar" : "ESC  ajustes", 18,
+               height - 24, 12, {82, 136, 132, 255});
       panel.draw(settings, settings_path);
       EndDrawing();
       if (capture && ++frame == 30) {
