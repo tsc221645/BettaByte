@@ -1,5 +1,6 @@
 #pragma once
 
+#include "config/settings.h"
 #include "simulation/vector3.h"
 
 namespace bettabyte::simulation {
@@ -15,6 +16,7 @@ struct Fish final {
   float animation_time = 0.0F;
   float swim_phase = 0.0F;
   float personality = 0.65F;
+  float animation_intensity = 1.0F;
   FishState state = FishState::Swimming;
 };
 
@@ -23,6 +25,7 @@ public:
   explicit FishSimulation(unsigned int seed = 1337U);
 
   void update(float delta_seconds);
+  void configure(const config::Settings::Fish &settings, Vec3 minimum, Vec3 maximum);
   [[nodiscard]] const Fish &fish() const { return fish_; }
 
 private:
@@ -38,6 +41,9 @@ private:
   float state_time_ = 0.0F;
   float yaw_ = 0.0F;
   float pitch_ = 0.0F;
+  config::Settings::Fish settings_{};
+  float rest_duration_ = 2.0F;
+  float cruise_speed_ = 0.5F;
 };
 
 } // namespace bettabyte::simulation

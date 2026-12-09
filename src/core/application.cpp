@@ -1,169 +1,111 @@
 #include "core/application.h"
 
 #include <algorithm>
-#include <array>
+#include <cmath>
 #include <cstdlib>
-#include <ctime>
+#include <iostream>
 #include <raylib.h>
 #include <string_view>
 
+#include "config/settings.h"
 #include "rendering/ascii_renderer.h"
 #include "rendering/betta.h"
 #include "simulation/fish_simulation.h"
-
-namespace {
-void draw_clock() {
-  // Sample local wall time independently of simulation time and pauses.
-  const std::time_t now = std::time(nullptr);
-  std::tm local{};
-#ifdef _WIN32
-  if (localtime_s(&local, &now) != 0)
-    return;
-#else
-  if (localtime_r(&now, &local) == nullptr)
-    return;
-#endif
-  char time_text[6]{};
-  char seconds[3]{};
-  if (std::strftime(time_text, sizeof(time_text), "%I:%M", &local) == 0)
-    return;
-  if (std::strftime(seconds, sizeof(seconds), "%S", &local) == 0)
-    return;
-  constexpr std::array<std::string_view, 10> digits{"01110"
-                                                    "11011"
-                                                    "11011"
-                                                    "11011"
-                                                    "11011"
-                                                    "11011"
-                                                    "01110",
-                                                    "00110"
-                                                    "01110"
-                                                    "00110"
-                                                    "00110"
-                                                    "00110"
-                                                    "00110"
-                                                    "11111",
-                                                    "01110"
-                                                    "11011"
-                                                    "00011"
-                                                    "00110"
-                                                    "01100"
-                                                    "11000"
-                                                    "11111",
-                                                    "11110"
-                                                    "00011"
-                                                    "00011"
-                                                    "01110"
-                                                    "00011"
-                                                    "00011"
-                                                    "11110",
-                                                    "11011"
-                                                    "11011"
-                                                    "11011"
-                                                    "11111"
-                                                    "00011"
-                                                    "00011"
-                                                    "00011",
-                                                    "11111"
-                                                    "11000"
-                                                    "11000"
-                                                    "11110"
-                                                    "00011"
-                                                    "11011"
-                                                    "01110",
-                                                    "01110"
-                                                    "11000"
-                                                    "11000"
-                                                    "11110"
-                                                    "11011"
-                                                    "11011"
-                                                    "01110",
-                                                    "11111"
-                                                    "00011"
-                                                    "00110"
-                                                    "00110"
-                                                    "01100"
-                                                    "01100"
-                                                    "01100",
-                                                    "01110"
-                                                    "11011"
-                                                    "11011"
-                                                    "01110"
-                                                    "11011"
-                                                    "11011"
-                                                    "01110",
-                                                    "01110"
-                                                    "11011"
-                                                    "11011"
-                                                    "01111"
-                                                    "00011"
-                                                    "00011"
-                                                    "01110"};
-  const int spacing = std::clamp(GetScreenWidth() / 140, 4, 10);
-  const int left = (GetScreenWidth() - 39 * spacing) / 2;
-  const int top = std::max(24, GetScreenHeight() / 18);
-  const Color mint{151, 244, 206, 255};
-  const Color muted{57, 115, 107, 255};
-  DrawText("[ LOCAL TIME ]", left, top - 18, 10, muted);
-  for (int character = 0; character < 5; ++character) {
-    for (int row = 0; row < 7; ++row)
-      for (int column = 0; column < 5; ++column) {
-        const bool lit = time_text[character] == ':'
-                             ? column == 2 && (row == 2 || row == 4)
-                             : digits[static_cast<std::size_t>(time_text[character] - '0')]
-                                     [static_cast<std::size_t>(row * 5 + column)] == '1';
-        if (lit)
-          DrawText("#", left + (character * 6 + column) * spacing, top + row * spacing, spacing,
-                   mint);
-      }
-  }
-  const int side = left + 31 * spacing;
-  DrawText(seconds, side, top + spacing, std::max(16, spacing * 3), {103, 189, 224, 255});
-  DrawText(local.tm_hour < 12 ? "AM" : "PM", side, top + 5 * spacing, std::max(10, spacing * 2),
-           mint);
-  // Sixty ASCII ticks make the seconds visible without a solid progress bar.
-  for (int tick = 0; tick < 60; ++tick) {
-    const int x = left + (tick * 39 * spacing) / 60;
-    DrawText(tick <= local.tm_sec ? "-" : ".", x, top + 8 * spacing, spacing,
-             tick <= local.tm_sec ? mint : muted);
-  }
-}
-} // namespace
+#include "ui/clock.h"
+#include "ui/settings_panel.h"
 
 namespace bettabyte {
-int Application::run() const {
+int Application::run(int argc, char **argv) const {
+  auto settings_path = config::user_settings_path();
+  std::filesystem::path preset;
+  for (int i = 1; i < argc; ++i) {
+    const std::string_view argument = argv[i];
+    if ((argument == "--config" || argument == "--preset") && i + 1 < argc) {
+      const auto value = std::filesystem::path(argv[++i]);
+      if (argument == "--config")
+        settings_path = value;
+      else
+        preset = value.has_extension()
+                     ? value
+                     : std::filesystem::path("presets") / (value.string() + ".json");
+    } else {
+      std::cerr << "Usage: bettabyte [--config path.json] [--preset name-or-path.json]\n";
+      return 2;
+    }
+  }
+  const auto loaded = config::load(preset.empty() ? settings_path : preset, !preset.empty());
+  auto settings = loaded.settings;
+  if (!loaded.message.empty())
+    std::cerr << "Configuration: " << loaded.message << '\n';
   SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT);
   InitWindow(1280, 720, "BettaByte");
   if (!IsWindowReady())
     return 1;
-  SetTargetFPS(60);
+  SetWindowMinSize(800, 720);
+  SetExitKey(KEY_NULL);
+  SetTargetFPS(settings.display.fps);
   {
     rendering::AsciiRenderer ascii(960, 540, 256, 120);
     simulation::FishSimulation simulation(1337U);
-    Camera3D camera{
-        {0.0F, 1.0F, 7.4F}, {0.0F, 0.8F, 0.0F}, {0.0F, 1.0F, 0.0F}, 40.0F, CAMERA_PERSPECTIVE};
+    ui::SettingsPanel panel;
+    panel.message = loaded.message;
+    if (std::getenv("BETTABYTE_SETTINGS_PREVIEW"))
+      panel.toggle(settings);
+    Camera3D camera{{0, 0, 10}, {0, 0, 0}, {0, 1, 0}, 40, CAMERA_PERSPECTIVE};
     double accumulator = 0;
     constexpr double step = 1.0 / 60.0;
-    int frame = 0;
+    int frame = 0, last_fps = settings.display.fps;
     const char *capture = std::getenv("BETTABYTE_CAPTURE");
     while (!WindowShouldClose()) {
+      if (IsKeyPressed(KEY_ESCAPE))
+        panel.toggle(settings);
+      if (last_fps != settings.display.fps) {
+        last_fps = settings.display.fps;
+        SetTargetFPS(last_fps);
+      }
+      const int width = GetScreenWidth(), height = GetScreenHeight();
+      const float aspect = static_cast<float>(width) / static_cast<float>(std::max(1, height));
+      // Conservative full-fish envelope at the closest permitted depth, including fins.
+      const float half_height = std::tan(20.0F * DEG2RAD) * 9.2F;
+      const float horizontal =
+          std::max(0.25F, half_height * aspect - 2.55F * settings.fish.size - 0.15F);
+      float bottom = -half_height + 1.9F * settings.fish.size + 0.15F;
+      float top = half_height - 1.9F * settings.fish.size - 0.15F;
+      if (settings.clock.enabled && settings.clock.reserve_space) {
+        const auto bounds = ui::clock_bounds(settings.clock, width, height);
+        const float reserve =
+            (bounds.height + 36.0F) / static_cast<float>(height) * half_height * 2;
+        if (settings.clock.position == 3)
+          bottom += reserve;
+        else
+          top -= reserve;
+      }
+      if (top - bottom < 0.3F) {
+        const float middle = (top + bottom) * 0.5F;
+        bottom = middle - 0.15F;
+        top = middle + 0.15F;
+      }
+      simulation.configure(settings.fish, {-horizontal, bottom, -0.8F}, {horizontal, top, 0.8F});
       accumulator += std::min(static_cast<double>(GetFrameTime()), 0.25);
       while (accumulator >= step) {
         simulation.update(static_cast<float>(step));
         accumulator -= step;
       }
+      ascii.configure(settings, width, height);
       ascii.begin_scene();
       ClearBackground(BLACK);
       BeginMode3D(camera);
-      rendering::draw_betta(simulation.fish());
+      rendering::draw_betta(simulation.fish(), settings.fish);
       EndMode3D();
       ascii.end_scene();
       BeginDrawing();
       ClearBackground(BLACK);
       ascii.draw();
-      draw_clock();
+      ui::draw_clock(settings.clock);
+      DrawText("ESC  ajustes", 18, height - 24, 12, {82, 136, 132, 255});
+      panel.draw(settings, settings_path);
       EndDrawing();
-      if (capture != nullptr && ++frame == 30) {
+      if (capture && ++frame == 30) {
         TakeScreenshot(capture);
         break;
       }

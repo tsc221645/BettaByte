@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "fish": { "body_color": "#ECE8F3", "fin_color": "#D1D9EE" },
+  "ascii": { "monochrome": true, "tint": "#F1F0FA" },
+  "clock": { "primary": "#ECE8F3", "secondary": "#A5B8D6" }
+}

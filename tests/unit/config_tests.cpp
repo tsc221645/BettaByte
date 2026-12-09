@@ -1,0 +1,104 @@
+#include "config/settings.h"
+#include <chrono>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+void check(bool condition, const char *message) {
+  if (!condition)
+    throw std::runtime_error(message);
+}
+} // namespace
+int main() {
+  namespace cfg = bettabyte::config;
+  const auto directory =
+      std::filesystem::temp_directory_path() /
+      ("bettabyte-config-test-" +
+       std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+  if (!std::filesystem::create_directory(directory))
+    return 1;
+  struct Cleanup {
+    std::filesystem::path path;
+    ~Cleanup() {
+      std::error_code ignored;
+      std::filesystem::remove_all(path, ignored);
+    }
+  } cleanup{directory};
+  try {
+    const auto file = directory / "settings.json";
+    check(cfg::load(file).settings == cfg::Settings{}, "Missing file must use defaults");
+    cfg::Settings expected;
+    expected.clock.format24 = true;
+    expected.clock.position = 3;
+    expected.clock.style = 3;
+    expected.clock.seconds = false;
+    expected.fish.size = 0.55F;
+    expected.fish.body = {200, 40, 90};
+    expected.ascii.contrast = 1.7F;
+    std::string error;
+    check(cfg::save(file, expected, error), "Save failed");
+    auto loaded = cfg::load(file);
+    check(loaded.valid && loaded.settings == expected, "Round trip changed settings");
+    expected.clock.position = 1;
+    check(cfg::save(file, expected, error), "Atomic replacement failed");
+    check(cfg::load(file).settings == expected, "Replacement did not persist");
+    check(!std::filesystem::exists(file.string() + ".tmp"), "Temporary file left behind");
+    {
+      std::ofstream stream(file);
+      stream << R"({"schema_version":1,"fish":{"size":0.5},"clock":{"enabled":false}})";
+    }
+    loaded = cfg::load(file);
+    check(loaded.valid && loaded.settings.fish.size == 0.5F && !loaded.settings.clock.enabled,
+          "Partial configuration failed");
+    check(loaded.settings.ascii == cfg::Settings{}.ascii, "Missing section lost defaults");
+    check(loaded.settings.clock.style == 0,
+          "Older configuration must retain the default clock style");
+    for (int style = 0; style < 4; ++style) {
+      expected.clock.style = style;
+      check(cfg::save(file, expected, error), "Style save failed");
+      check(cfg::load(file).settings.clock.style == style, "Style round trip failed");
+    }
+    {
+      std::ofstream stream(file);
+      stream << R"({"clock":{"style":99}})";
+    }
+    check(cfg::load(file).settings.clock.style == 3, "Invalid clock style was not clamped");
+    {
+      std::ofstream stream(file);
+      stream
+          << R"({"fish":{"size":99,"rest_min":8,"rest_max":1,"body_color":"oops"},"clock":{"seconds":"yes"},"ascii":{"cell_size":3.5}})";
+    }
+    loaded = cfg::load(file);
+    check(loaded.valid && !loaded.message.empty(), "Invalid fields must produce diagnostics");
+    check(loaded.settings.fish.size == 1.1F && loaded.settings.fish.rest_max == 8,
+          "Range validation failed");
+    check(loaded.settings.clock.seconds && loaded.settings.ascii.cell_size == 5,
+          "Type validation failed");
+    for (const auto *invalid :
+         {"[1,2]", "{bad json}", "{\"schema_version\":99}", "{\"fish\":{\"size\":1e999}}"}) {
+      {
+        std::ofstream stream(file);
+        stream << invalid;
+      }
+      loaded = cfg::load(file);
+      check(!loaded.valid && loaded.settings == cfg::Settings{},
+            "Invalid file must recover with defaults");
+    }
+    {
+      std::ofstream stream(file);
+      stream << std::string(65537, ' ');
+    }
+    check(!cfg::load(file).valid, "Oversized file accepted");
+    {
+      std::ofstream stream(directory / "blocked");
+      stream << "not a directory";
+    }
+    check(!cfg::save(directory / "blocked" / "settings.json", expected, error) && !error.empty(),
+          "Write failure must be reported");
+    std::cout << "Configuration validation, recovery, round trip, and atomic replacement passed.\n";
+  } catch (const std::exception &e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+  }
+}
