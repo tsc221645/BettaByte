@@ -5,6 +5,7 @@ compile_commands.json
 CMakeUserPresets.json
 *.user
 *.suo
+/run.log
 
 # Generated documentation and reports
 /docs/_generated/
