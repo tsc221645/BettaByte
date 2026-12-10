@@ -18,7 +18,7 @@ FetchContent_Declare(json
 )
 FetchContent_MakeAvailable(json)
 
-add_library(bettabyte_config src/config/settings.cpp src/fish/variety.cpp src/fish/color_presets.cpp)
+add_library(bettabyte_config src/config/settings.cpp src/fish/variety.cpp src/fish/color_presets.cpp src/plants/species.cpp)
 target_compile_features(bettabyte_config PUBLIC cxx_std_20)
 target_include_directories(bettabyte_config PUBLIC src)
 target_link_libraries(bettabyte_config PRIVATE nlohmann_json::nlohmann_json)
@@ -53,6 +53,7 @@ add_executable(bettabyte
   src/ui/color_picker.cpp
   src/ui/clock.cpp
   src/rendering/betta.cpp
+  src/rendering/plants.cpp
   src/rendering/capture.cpp
   src/rendering/ascii_renderer.cpp
   src/rendering/ascii_renderer.h
@@ -107,6 +108,17 @@ if(BETTABYTE_BUILD_TESTS)
     target_link_options(bettabyte_appearance_tests PRIVATE -static)
   endif()
   add_test(NAME bettabyte.appearance COMMAND bettabyte_appearance_tests)
+  add_executable(bettabyte_behavior_tests tests/unit/behavior_tests.cpp src/simulation/fish_simulation.cpp)
+  target_link_libraries(bettabyte_behavior_tests PRIVATE bettabyte_config)
+  if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_link_options(bettabyte_behavior_tests PRIVATE -static)
+  endif()
+  if(MSVC)
+    target_compile_options(bettabyte_behavior_tests PRIVATE /W4 /permissive-)
+  else()
+    target_compile_options(bettabyte_behavior_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
+  endif()
+  add_test(NAME bettabyte.behavior COMMAND bettabyte_behavior_tests)
   if(BETTABYTE_GRAPHICS_TESTS)
     add_executable(bettabyte_ui_tests tests/integration/settings_ui_tests.cpp src/ui/settings_panel.cpp src/ui/color_picker.cpp src/ui/clock.cpp)
     target_link_libraries(bettabyte_ui_tests PRIVATE bettabyte_config raylib)
@@ -116,7 +128,7 @@ if(BETTABYTE_BUILD_TESTS)
     add_test(NAME bettabyte.settings-ui COMMAND bettabyte_ui_tests)
     set_tests_properties(bettabyte.settings-ui PROPERTIES SKIP_RETURN_CODE 77)
     add_executable(bettabyte_render_tests tests/integration/appearance_render_tests.cpp
-      src/rendering/betta.cpp src/rendering/ascii_renderer.cpp src/rendering/glyph_atlas.cpp)
+      src/rendering/betta.cpp src/rendering/plants.cpp src/rendering/ascii_renderer.cpp src/rendering/glyph_atlas.cpp)
     target_link_libraries(bettabyte_render_tests PRIVATE bettabyte_config raylib)
     if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
       target_link_options(bettabyte_render_tests PRIVATE -static)

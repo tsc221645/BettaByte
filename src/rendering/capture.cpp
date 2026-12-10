@@ -12,13 +12,13 @@ bool save_capture(const std::filesystem::path &destination, std::string &error) 
       std::filesystem::create_directories(destination.parent_path());
     auto frame = LoadImageFromScreen();
     if (!IsImageValid(frame)) {
-      error = "No se pudo leer la imagen de la aplicacion.";
+      error = "Could not read the application framebuffer.";
       return false;
     }
     const bool saved = ExportImage(frame, destination.string().c_str());
     UnloadImage(frame);
     if (!saved) {
-      error = "No se pudo guardar la captura.";
+      error = "Could not save the screenshot.";
       return false;
     }
     return true;

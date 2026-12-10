@@ -2,15 +2,30 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <ctime>
 #include <string_view>
 
 namespace bettabyte::ui {
 namespace {
+struct ClockGrid {
+  int columns, rows;
+};
+ClockGrid grid_for(const config::Settings::Clock &s) {
+  ClockGrid grid{39, 10};
+  if (s.style == 1)
+    grid = {31, 5};
+  if (s.style == 3)
+    grid = {25, 22};
+  if (s.style >= 4)
+    grid = {s.seconds ? 66 : 42, 14};
+  if (s.date)
+    grid.rows += 4;
+  return grid;
+}
 int spacing_for(const config::Settings::Clock &s, int width, int height) {
   int spacing = std::clamp(static_cast<int>(static_cast<float>(width) / 140.0F * s.scale), 4, 16);
-  const int columns = s.style == 3 ? 25 : 39;
-  const int rows = s.style == 3 ? 22 : 10;
+  const auto [columns, rows] = grid_for(s);
   // Keep each style inside the window, including at large scale on narrow displays.
   spacing = std::min(spacing, std::max(2, (width - 36) / columns));
   spacing = std::min(spacing, std::max(2, (height - 54) / rows));
@@ -98,7 +113,79 @@ void seven_segment(char digit, int left, int top, int spacing, Color ink) {
   segment(5, 0, 1, true);
   segment(6, 1, 3, false);
 }
+
+void terminal_face(const config::Settings::Clock &s, const std::tm &time, Rectangle bounds,
+                   int spacing) {
+  constexpr std::array<unsigned int, 10> segments{0x3f, 0x06, 0x5b, 0x4f, 0x66,
+                                                  0x6d, 0x7d, 0x07, 0x7f, 0x6f};
+  constexpr std::array<std::string_view, 10> pixels{
+      "111101101101111", "010110010010111", "111001111100111", "111001111001111",
+      "101101111001001", "111100111001111", "111100111101111", "111001001001001",
+      "111101111101111", "111101111001111"};
+  const auto text = clock_text(s, time);
+  const int count = s.seconds ? 8 : 5;
+  const bool pixel = s.style == 5;
+  const Color primary = color(s.primary), secondary = color(s.secondary);
+  const int left = static_cast<int>(bounds.x) + spacing, top = static_cast<int>(bounds.y) + spacing;
+  for (int ch = 0; ch < count; ++ch) {
+    const int origin = left + ch * 8 * spacing;
+    const Color ink = ch >= 6 ? secondary : primary;
+    if (text[static_cast<std::size_t>(ch)] == ':') {
+      for (int row : {2, 6})
+        DrawText(pixel ? "##" : "::", origin + 2 * spacing, top + row * spacing,
+                 pixel ? 2 * spacing : spacing, ink);
+      continue;
+    }
+    const auto digit = static_cast<std::size_t>(text[static_cast<std::size_t>(ch)] - '0');
+    for (int row = 0; row < (pixel ? 5 : 7); ++row)
+      for (int col = 0; col < (pixel ? 3 : 5); ++col) {
+        bool lit = false;
+        if (pixel)
+          lit = pixels[digit][static_cast<std::size_t>(row * 3 + col)] == '1';
+        else {
+          int bit = -1;
+          if (col > 0 && col < 4 && row % 3 == 0)
+            bit = row == 0 ? 0 : row == 3 ? 6 : 3;
+          if (col == 0 && row % 3 != 0)
+            bit = row < 3 ? 5 : 4;
+          if (col == 4 && row % 3 != 0)
+            bit = row < 3 ? 1 : 2;
+          lit = bit >= 0 && (segments[digit] & (1U << static_cast<unsigned int>(bit)));
+        }
+        const int x =
+            origin + col * (pixel ? 2 : 1) * spacing + (pixel ? 0 : (6 - row) * spacing / 4);
+        const int y = top + row * (pixel ? 2 : 1) * spacing;
+        if (pixel) {
+          // ASCII cells form blocks; inactive cells remain visible like a matrix display.
+          DrawText("##", x, y, 2 * spacing, lit ? ink : Fade(ink, 0.10F));
+        } else if (lit) {
+          DrawText("/", x + spacing / 2, y + spacing / 2, spacing, Fade(secondary, 0.5F));
+          DrawText("##", x, y, spacing, ink);
+        }
+      }
+    if (!pixel)
+      DrawText("\\____/", origin, top + 8 * spacing, spacing, Fade(secondary, 0.65F));
+  }
+  if (s.am_pm && !s.format24) {
+    const char *period = time.tm_hour < 12 ? "AM" : "PM";
+    DrawText(period, left + (count * 8 - 4) * spacing, top + 11 * spacing,
+             std::max(10, spacing + 2), secondary);
+  }
+}
 } // namespace
+
+std::array<char, 48> clock_date(const std::tm &time) {
+  constexpr const char *weekdays[]{"Sunday",   "Monday", "Tuesday", "Wednesday",
+                                   "Thursday", "Friday", "Saturday"};
+  constexpr const char *months[]{"January",   "February", "March",    "April",
+                                 "May",       "June",     "July",     "August",
+                                 "September", "October",  "November", "December"};
+  std::array<char, 48> result{};
+  std::snprintf(result.data(), result.size(), "%s %d %s %d",
+                weekdays[std::clamp(time.tm_wday, 0, 6)], time.tm_mday,
+                months[std::clamp(time.tm_mon, 0, 11)], time.tm_year + 1900);
+  return result;
+}
 
 std::array<char, 16> clock_text(const config::Settings::Clock &settings, const std::tm &time) {
   std::array<char, 16> result{};
@@ -112,8 +199,9 @@ std::array<char, 16> clock_text(const config::Settings::Clock &settings, const s
 
 Rectangle clock_bounds(const config::Settings::Clock &s, int width, int height) {
   const int spacing = spacing_for(s, width, height);
-  const float w = static_cast<float>((s.style == 3 ? 25 : s.style == 1 ? 31 : 39) * spacing);
-  const float h = static_cast<float>((s.style == 3 ? 22 : s.style == 1 ? 5 : 10) * spacing + 18);
+  const auto [columns, rows] = grid_for(s);
+  const float w = static_cast<float>(columns * spacing);
+  const float h = static_cast<float>(rows * spacing + 18);
   float x = (static_cast<float>(width) - w) * 0.5F;
   if (s.position == 1)
     x = 18;
@@ -137,11 +225,15 @@ void draw_clock(const config::Settings::Clock &s) {
   draw_clock_at(s, local);
 }
 
-void draw_clock_at(const config::Settings::Clock &s, const std::tm &local) {
+static void draw_clock_face(const config::Settings::Clock &s, const std::tm &local) {
   if (!s.enabled)
     return;
   const auto bounds = clock_bounds(s, GetScreenWidth(), GetScreenHeight());
   const int spacing = spacing_for(s, GetScreenWidth(), GetScreenHeight());
+  if (s.style >= 4) {
+    terminal_face(s, local, bounds, spacing);
+    return;
+  }
   if (s.style == 3) {
     analog(s, local, bounds, spacing);
     return;
@@ -272,5 +364,22 @@ void draw_clock_at(const config::Settings::Clock &s, const std::tm &local) {
     for (int tick = 0; tick < 60; ++tick)
       DrawText(tick <= local.tm_sec ? "-" : ".", left + tick * 39 * spacing / 60, top + 8 * spacing,
                spacing, Fade(primary, tick <= local.tm_sec ? 1.0F : 0.25F));
+}
+void draw_clock_at(const config::Settings::Clock &s, const std::tm &local) {
+  if (!s.enabled)
+    return;
+  draw_clock_face(s, local);
+  if (s.date) {
+    const auto bounds = clock_bounds(s, GetScreenWidth(), GetScreenHeight());
+    const auto date = clock_date(local);
+    int font = std::max(10, spacing_for(s, GetScreenWidth(), GetScreenHeight()) + 3);
+    while (font > 5 && static_cast<float>(MeasureText(date.data(), font)) > bounds.width)
+      --font;
+    DrawText(
+        date.data(),
+        static_cast<int>(
+            bounds.x + (bounds.width - static_cast<float>(MeasureText(date.data(), font))) * 0.5F),
+        static_cast<int>(bounds.y + bounds.height) - font - 3, font, color(s.secondary));
+  }
 }
 } // namespace bettabyte::ui

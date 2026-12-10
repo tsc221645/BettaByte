@@ -12,6 +12,7 @@
 #include "rendering/ascii_renderer.h"
 #include "rendering/betta.h"
 #include "rendering/capture.h"
+#include "rendering/plants.h"
 #include "simulation/fish_simulation.h"
 #include "ui/clock.h"
 #include "ui/settings_panel.h"
@@ -107,6 +108,8 @@ int Application::run(int argc, char **argv) const {
       const int width = GetScreenWidth(), height = GetScreenHeight();
       const float aspect = static_cast<float>(width) / static_cast<float>(std::max(1, height));
       const auto envelope = fish::envelope(settings.fish.variety, settings.fish.elephant_ears);
+      const float depth_extent =
+          settings.fish.mystery_mode ? std::max(envelope.x, envelope.z) : envelope.z;
       float clock_fraction = 0;
       if (settings.clock.enabled && settings.clock.reserve_space) {
         const auto bounds = ui::clock_bounds(settings.clock, width, height);
@@ -121,7 +124,8 @@ int Application::run(int argc, char **argv) const {
                     (envelope.y * settings.fish.size + 0.85F) / (1 - clock_fraction),
                     (envelope.x * settings.fish.size + 0.4F) / aspect});
       camera.position.z =
-          half_height / std::tan(20.0F * DEG2RAD) + 0.8F + envelope.z * settings.fish.size;
+          half_height / std::tan(20.0F * DEG2RAD) + 0.8F + depth_extent * settings.fish.size;
+      const float scene_distance = camera.position.z;
       const float horizontal =
           std::max(0.25F, half_height * aspect - envelope.x * settings.fish.size - 0.15F);
       float bottom = -half_height + envelope.y * settings.fish.size + 0.15F;
@@ -177,6 +181,8 @@ int Application::run(int argc, char **argv) const {
       ascii.begin_scene();
       ClearBackground(BLACK);
       BeginMode3D(camera);
+      rendering::draw_plants(settings.plants, scene_distance, aspect,
+                             simulation.fish().animation_time);
       rendering::draw_betta(simulation.fish(), settings.fish);
       EndMode3D();
       ascii.end_scene();
@@ -184,8 +190,8 @@ int Application::run(int argc, char **argv) const {
       ClearBackground(BLACK);
       ascii.draw();
       ui::draw_clock(settings.clock);
-      DrawText(panel.editing_color() ? "Vista de color | ESC cancelar"
-                                     : "ESC ajustes | F12 captura",
+      DrawText(panel.editing_color() ? "Color preview | ESC cancel"
+                                     : "ESC settings | F12 screenshot",
                18, height - 24, 12, {82, 136, 132, 255});
       panel.draw(settings, settings_path);
       if (notice_time > 0) {
@@ -197,7 +203,7 @@ int Application::run(int argc, char **argv) const {
         const auto destination = rendering::personal_capture_path();
         std::string error;
         capture_notice = rendering::save_capture(destination, error)
-                             ? "Captura guardada: " + destination.string()
+                             ? "Screenshot saved: " + destination.string()
                              : error;
         notice_time = 4;
       }

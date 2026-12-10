@@ -5,7 +5,7 @@
 
 namespace bettabyte::simulation {
 
-enum class FishState { Idle, Exploring, Swimming, Resting, AvoidingObstacle };
+enum class FishState { Idle, Exploring, Swimming, Resting, AvoidingObstacle, Spinning };
 
 struct Fish final {
   int id = 1;
@@ -17,6 +17,10 @@ struct Fish final {
   float swim_phase = 0.0F;
   float personality = 0.65F;
   float animation_intensity = 1.0F;
+  float swim_effort = 0.35F;
+  float turn_bend = 0.0F;
+  float bank = 0.0F;
+  float roll = 0.0F;
   FishState state = FishState::Swimming;
 };
 
@@ -46,6 +50,9 @@ private:
   float rest_duration_ = 2.0F;
   float cruise_speed_ = 0.5F;
   unsigned int journey_ = 0;
+  bool mystery_braking_ = false;
+  float spin_remaining_ = 0, spin_direction_ = 1;
+  float roll_remaining_ = 0, roll_rate_ = 0, roll_direction_ = 1;
 };
 
 } // namespace bettabyte::simulation

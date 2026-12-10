@@ -27,14 +27,25 @@ int main() {
   } cleanup{directory};
   try {
     const auto file = directory / "settings.json";
+    cfg::Settings crowded;
+    crowded.plants.items.resize(40);
+    cfg::validate(crowded);
+    check(crowded.plants.items.size() == 24, "Plant instance limit was not enforced");
     check(cfg::load(file).settings == cfg::Settings{}, "Missing file must use defaults");
     cfg::Settings expected;
     expected.clock.format24 = true;
     expected.clock.position = 3;
     expected.clock.style = 3;
     expected.clock.seconds = false;
+    expected.clock.date = true;
     expected.fish.size = 0.55F;
     expected.fish.vertical_activity = 0.9F;
+    expected.fish.mystery_mode = true;
+    expected.plants.sway = 0.25F;
+    expected.plants.enabled = false;
+    for (std::size_t i = 0; i < bettabyte::plants::species_ids.size(); ++i)
+      expected.plants.items.push_back(
+          {static_cast<bettabyte::plants::Species>(i), 0.3F, 0.9F, 1.2F, 0.4F});
     expected.fish.roaming = 0.35F;
     expected.display.menu_opacity = 0.35F;
     expected.fish.body = {200, 40, 90};
@@ -68,6 +79,22 @@ int main() {
     check(cfg::load(file).settings.fish.roaming == 1, "Roaming was not clamped");
     check(loaded.settings.clock.style == 0,
           "Older configuration must retain the default clock style");
+    check(!loaded.settings.clock.date, "Older configuration unexpectedly enabled the date");
+    check(!loaded.settings.fish.mystery_mode && loaded.settings.plants.items.empty(),
+          "Old configuration enabled new features");
+    {
+      std::ofstream stream(file);
+      stream
+          << R"({"plants":{"items":[{"species":"invalid"},{"species":"marimo","x":9,"y":-1,"size":99,"depth":9},42]}})";
+    }
+    const auto plants_loaded = cfg::load(file);
+    check(plants_loaded.valid && !plants_loaded.message.empty() &&
+              plants_loaded.settings.plants.items.size() == 1 &&
+              plants_loaded.settings.plants.items[0].x == 1 &&
+              plants_loaded.settings.plants.items[0].y == 0 &&
+              plants_loaded.settings.plants.items[0].size == 2 &&
+              plants_loaded.settings.plants.items[0].depth == 1,
+          "Plant validation failed");
     check(loaded.settings.fish.variety == bettabyte::fish::Variety::Halfmoon &&
               loaded.settings.fish.color_pattern == bettabyte::fish::Pattern::Bicolor,
           "Old fish configuration lost defaults");
@@ -89,7 +116,7 @@ int main() {
               loaded.settings.fish.color_pattern == bettabyte::fish::Pattern::Bicolor &&
               loaded.settings.fish.metallic == 1,
           "Invalid appearance IDs did not recover");
-    for (int style = 0; style < 4; ++style) {
+    for (int style = 0; style < cfg::clock_style_count; ++style) {
       expected.clock.style = style;
       check(cfg::save(file, expected, error), "Style save failed");
       check(cfg::load(file).settings.clock.style == style, "Style round trip failed");
@@ -98,7 +125,8 @@ int main() {
       std::ofstream stream(file);
       stream << R"({"clock":{"style":99}})";
     }
-    check(cfg::load(file).settings.clock.style == 3, "Invalid clock style was not clamped");
+    check(cfg::load(file).settings.clock.style == cfg::clock_style_count - 1,
+          "Invalid clock style was not clamped");
     {
       std::ofstream stream(file);
       stream

@@ -96,9 +96,9 @@ void ColorPicker::draw(config::Rgb &color, float opacity) {
   DrawText(TextFormat("#%02X%02X%02X", color.r, color.g, color.b), static_cast<int>(x) + 60,
            static_cast<int>(y) + 270, 16, WHITE);
   DrawRectangleRec(done, {33, 76, 76, 255});
-  DrawText("Listo", static_cast<int>(done.x) + 12, static_cast<int>(done.y) + 7, 14, WHITE);
+  DrawText("Done", static_cast<int>(done.x) + 12, static_cast<int>(done.y) + 7, 14, WHITE);
   DrawRectangleRec(cancel_button, {41, 52, 66, 255});
-  DrawText("Cancelar", static_cast<int>(cancel_button.x) + 12,
-           static_cast<int>(cancel_button.y) + 7, 14, WHITE);
+  DrawText("Cancel", static_cast<int>(cancel_button.x) + 12, static_cast<int>(cancel_button.y) + 7,
+           14, WHITE);
 }
 } // namespace bettabyte::ui

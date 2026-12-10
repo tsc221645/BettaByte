@@ -12,6 +12,11 @@ void check(bool condition, const char *message) {
 int main() {
   using namespace bettabyte;
   try {
+    check(fish::body_lateral_offset(-1, 1, 1, 1, 0) == 0, "Disabled animation still bent the body");
+    check(fish::body_lateral_offset(0.9F, 1, 1, 1, 2) == 0, "Body wave displaced the head");
+    check(std::abs(fish::body_lateral_offset(-1, 0, 0.6F, 1, 1)) >
+              2 * std::abs(fish::body_lateral_offset(-1, 0, 0.6F, 0, 1)),
+          "Turning did not increase body curvature");
     for (std::size_t i = 0; i < fish::variety_ids.size(); ++i) {
       const auto variety = static_cast<fish::Variety>(i);
       check(fish::parse_variety(fish::id(variety)) == variety, "Variety ID round trip failed");
@@ -39,6 +44,12 @@ int main() {
     }
     const auto half = fish::form(fish::Variety::Halfmoon),
                short_fin = fish::form(fish::Variety::Plakat);
+    const auto still = fish::tail_point(half, 0.3F, 1, 0, 0, 0);
+    check((fish::tail_point(half, 0.3F, 1, 4, 2, 0) - still).length_squared() == 0,
+          "Disabling animation did not freeze the tail");
+    check(std::abs(fish::tail_point(half, 0.3F, 1, 1, 0, 1).z -
+                   fish::tail_point(half, 0.3F, 1, 1, 1, 1).z) > 0.01F,
+          "Tail does not respond to propulsion phase");
     check(short_fin.tail_length < half.tail_length * 0.6F, "Plakat did not shorten tail");
     const auto split = fish::form(fish::Variety::Doubletail);
     const auto middle = fish::tail_point(split, 0.5F, 1, 0, 0, 0),

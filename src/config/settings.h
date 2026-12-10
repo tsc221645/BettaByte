@@ -1,10 +1,13 @@
 #pragma once
 
 #include "fish/variety.h"
+#include "plants/species.h"
 #include <filesystem>
 #include <string>
+#include <vector>
 
 namespace bettabyte::config {
+inline constexpr int clock_style_count = 6;
 struct Rgb {
   int r = 99, g = 191, b = 244;
   bool operator==(const Rgb &) const = default;
@@ -14,15 +17,27 @@ struct Settings {
     bettabyte::fish::Variety variety = bettabyte::fish::Variety::Halfmoon;
     bettabyte::fish::Pattern color_pattern = bettabyte::fish::Pattern::Bicolor;
     bool elephant_ears = false;
+    bool mystery_mode = false;
     float metallic = 0.3F;
     float size = 0.75F, speed = 1.0F, activity = 0.65F, animation = 1.0F, pattern = 0.7F;
     float rest_min = 1.0F, rest_max = 4.0F;
-    float vertical_activity = 0.65F;
+    float vertical_activity = 0.8F;
     float roaming = 0.9F;
     Rgb body{}, fins{60, 133, 241};
     Rgb accent{224, 214, 241};
     bool operator==(const Fish &) const = default;
   } fish;
+  struct Plant {
+    plants::Species species = plants::Species::JavaFern;
+    float x = 0.2F, y = 0.92F, size = 0.8F, depth = 0.35F;
+    bool operator==(const Plant &) const = default;
+  };
+  struct Plants {
+    bool enabled = true;
+    float sway = 0.65F;
+    std::vector<Plant> items;
+    bool operator==(const Plants &) const = default;
+  } plants;
   struct Ascii {
     int cell_size = 5;
     float brightness = 1.45F, contrast = 1.0F;
@@ -33,7 +48,8 @@ struct Settings {
   struct Clock {
     bool enabled = true, format24 = false, seconds = true, am_pm = true, reserve_space = true;
     int position = 0;
-    int style = 0; // ASCII digital, compact, seven-segment, analog.
+    bool date = false;
+    int style = 0; // ASCII digital, compact, seven-segment, analog, beveled, pixel.
     float scale = 1.0F;
     Rgb primary{151, 244, 206}, secondary{103, 189, 224};
     bool operator==(const Clock &) const = default;

@@ -2,6 +2,7 @@
 #undef NDEBUG // These test assertions must also execute in Release builds.
 #endif
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <iostream>
@@ -44,6 +45,11 @@ int main() {
     assert((fish.forward - previous.forward).length() < 0.02F);
     assert((fish.velocity - previous.velocity).length() < 0.02F);
     assert(std::abs(fish.forward.length() - 1.0F) < 0.0001F);
+    assert(std::isfinite(fish.swim_effort) && fish.swim_effort >= 0 && fish.swim_effort <= 1);
+    assert(std::abs(fish.swim_effort - previous.swim_effort) < 0.05F);
+    assert(std::abs(fish.turn_bend - previous.turn_bend) < 0.05F);
+    assert(std::abs(fish.bank) < 0.13F);
+    assert(fish.swim_phase > previous.swim_phase);
   }
   assert(rested && moved);
   bettabyte::simulation::FishSimulation screen_fish(1337U);
@@ -115,5 +121,23 @@ int main() {
   };
   const float local_range = horizontal_range(0), wide_range = horizontal_range(1);
   assert(wide_range > 4.5F && wide_range > local_range + 1.0F);
+  // Coverage checks use multiple personalities and a short run, not only eventual extremes.
+  for (unsigned int seed : {42U, 1337U, 9876U}) {
+    bettabyte::simulation::FishSimulation specimen(seed);
+    specimen.configure(options, minimum, maximum);
+    std::array<bool, 12> visited{};
+    for (int i = 0; i < 7200; ++i) {
+      specimen.update(1.0F / 60.0F);
+      const auto p = specimen.fish().position;
+      const int column =
+          std::clamp(static_cast<int>((p.x - minimum.x) / (maximum.x - minimum.x) * 4), 0, 3);
+      const int row =
+          std::clamp(static_cast<int>((p.y - minimum.y) / (maximum.y - minimum.y) * 3), 0, 2);
+      visited[static_cast<std::size_t>(row * 4 + column)] = true;
+    }
+    const auto count = std::count(visited.begin(), visited.end(), true);
+    std::cout << "120-second coverage, seed=" << seed << ": " << count << "/12 cells\n";
+    assert(count >= 8);
+  }
   return 0;
 }

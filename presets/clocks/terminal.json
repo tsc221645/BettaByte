@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "name": "Terminal relief",
+  "clock": {
+    "style": 4, "date": true, "seconds": true, "format24": false,
+    "am_pm": true, "scale": 1.15, "primary": "#ACE1DA", "secondary": "#70A6C3"
+  },
+  "fish": { "roaming": 0.95, "vertical_activity": 0.8 }
+}

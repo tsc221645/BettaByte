@@ -17,6 +17,7 @@ private:
   bool editing_path_ = false;
   int active_slider_ = -1;
   int preset_index_ = 0;
+  int plant_index_ = 0;
   ColorPicker picker_;
   int color_target_ = 0;
   std::array<char, 512> exchange_path_{};
