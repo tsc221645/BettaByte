@@ -44,9 +44,23 @@ indicates a loader failure before application initialization. Conflicting runtim
 DLLs on PATH, including those from the active Conda environment, were a likely
 explanation; the specific DLL and missing symbol were not captured.
 
-GNU Windows application and test targets now link libgcc and libstdc++ statically.
-Subsequent local builds and launches succeeded. This does not establish that every
-runtime dependency is static or prove deployment compatibility on a clean machine.
+Linking libgcc and libstdc++ statically initially allowed local launches, but left
+a dependency on `libwinpthread-1.dll`. The failure was subsequently reproduced by
+putting Anaconda's `Library/mingw-w64/bin` first on PATH: the executable returned
+`-1073741511` even for arguments that exit before window initialization. Removing
+MinGW from PATH instead returned `-1073741515` (missing DLL).
+
+GNU Windows application and test targets now use `-static` to include the MinGW
+threading runtime as well. Windows system DLLs and graphics drivers remain runtime
+dependencies. This change applies to MinGW builds; Linux and MSVC flags are unchanged.
+
+Validation repeated the same Conda-first PATH that failed before the change:
+the rebuilt application rendered a PNG successfully, all five Debug tests and
+three Release tests passed, and argument validation also ran with MinGW removed
+from PATH. PE import inspection confirmed that the rebuilt application and test
+executables no longer import MinGW runtime DLLs. This verifies the reproduced
+loader conflict, rather than relying on a process being visible in the agent's
+desktop session.
 
 ### Geometry and swimming looked artificial
 
