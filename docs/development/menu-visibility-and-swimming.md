@@ -2,7 +2,7 @@
 
 The owner reported that a fish moving behind the nearly opaque panel was hard to
 see while adjusting colors. The default menu opacity is now 55%, adjustable in
-Pantalla and saved to version-1 JSON as `display.menu_opacity`. Control backgrounds
+Display and saved to version-1 JSON as `display.menu_opacity`. Control backgrounds
 also blend with the scene, and the color picker opens inside the panel. Text,
 swatches, and the HSV gradients retain clarity; in particular, the picker gradients
 are deliberately opaque so their colors stay accurate. The interaction test checks

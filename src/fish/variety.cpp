@@ -95,6 +95,12 @@ Form form(Variety variety) {
   return f;
 }
 
+float body_lateral_offset(float x, float phase, float effort, float turn, float intensity) {
+  const float flex = std::clamp((0.55F - x) / 1.6F, 0.0F, 1.0F);
+  const float strength = 0.015F + effort * 0.13F + std::abs(turn) * 0.14F;
+  return (std::sin(phase + x * 2.5F) * strength - turn * 0.24F) * flex * flex * intensity;
+}
+
 simulation::Vec3 tail_point(const Form &f, float u, float r, float time, float phase,
                             float intensity) {
   const float angle = pi * (1.0F + f.tail_sweep * (u - 0.5F)) + (f.veil ? 0.22F : 0.0F);
@@ -106,7 +112,7 @@ simulation::Vec3 tail_point(const Form &f, float u, float r, float time, float p
   if (f.veil)
     edge *= 0.65F + 0.35F * std::sin(pi * u);
   const float pleat = std::sin(u * 48 * pi + r * 3 - time * 1.5F);
-  const float sweep = std::sin(phase - 0.9F) * 0.10F;
+  const float sweep = std::sin(phase - 0.9F - r * 1.4F) * (0.035F + 0.10F * r);
   return {-0.94F + std::cos(angle) * f.tail_length * r * edge,
           std::sin(angle) * f.tail_height * r * edge - (f.veil ? 0.38F * r * r : 0),
           (pleat * 0.065F * r * r + sweep * r) * intensity * f.flexibility};
@@ -126,7 +132,7 @@ simulation::Vec3 ribbon_point(const Form &f, float u, float r, float sign, float
   if (sign < 0 && f.short_fin)
     height += 0.13F * u * u;
   const float fold = std::sin(u * 38 * pi + r * 4 - time * 1.6F);
-  const float wave = std::sin(phase + u * 2 + sign) * 0.055F;
+  const float wave = std::sin(phase + u * 2 - r * 1.2F + sign) * 0.075F;
   return {attachment - f.trailing * r * u, sign * (0.24F * (1 - u) + 0.11F + height * r),
           (fold * 0.05F + wave) * r * r * intensity * f.flexibility};
 }
@@ -154,6 +160,6 @@ simulation::Vec3 envelope(Variety variety, bool ears) {
       std::max({tail, ribbons, pectorals, projected(1.02F * f.body_length, 0.4F * f.body_height),
                 projected(0.35F * f.body_length, 0.8F * f.pelvic_length * f.body_height)}) +
       0.12F;
-  return {length + 0.25F, height, (ears ? 2.8F : f.pectoral_size) * 0.5F * f.body_width + 0.6F};
+  return {length + 0.25F, height, (ears ? 2.8F : f.pectoral_size) * 0.5F * f.body_width + 0.95F};
 }
 } // namespace bettabyte::fish

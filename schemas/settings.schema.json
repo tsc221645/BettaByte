@@ -11,18 +11,40 @@
         "variety": { "type": "string", "enum": ["halfmoon", "crowntail", "plakat", "doubletail", "veiltail", "elephant-ear", "alien", "giant-plakat"], "default": "halfmoon" },
         "color_pattern": { "type": "string", "enum": ["solid", "bicolor", "butterfly", "marble", "dalmatian", "multicolor", "orchid", "dragon", "pineapple"], "default": "bicolor" },
         "elephant_ears": { "type": "boolean", "default": false },
+        "mystery_mode": { "type": "boolean", "default": false },
         "metallic": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.3 },
         "accent_color": { "$ref": "#/$defs/color" },
         "size": { "type": "number", "minimum": 0.35, "maximum": 1.1, "default": 0.75 },
         "speed": { "type": "number", "minimum": 0.3, "maximum": 2, "default": 1 },
         "activity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.65 },
-        "vertical_activity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.65 },
+        "vertical_activity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.8 },
+        "roaming": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.9 },
         "animation": { "type": "number", "minimum": 0, "maximum": 2, "default": 1 },
         "pattern": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.7 },
         "rest_min": { "type": "number", "minimum": 0.5, "maximum": 10, "default": 1 },
         "rest_max": { "type": "number", "minimum": 0.5, "maximum": 15, "default": 4 },
         "body_color": { "$ref": "#/$defs/color" },
         "fin_color": { "$ref": "#/$defs/color" }
+      }
+    },
+    "plants": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "sway": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.65 },
+        "items": {
+          "type": "array", "maxItems": 24, "default": [],
+          "items": {
+            "type": "object",
+            "properties": {
+              "species": { "type": "string", "enum": ["java-fern", "anubias", "marimo", "cryptocoryne", "water-sprite", "betta-bulb", "sword", "vallisneria"], "default": "java-fern" },
+              "x": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.2 },
+              "y": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.92 },
+              "size": { "type": "number", "minimum": 0.2, "maximum": 2, "default": 0.8 },
+              "depth": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.35 }
+            }
+          }
+        }
       }
     },
     "ascii": {
@@ -41,10 +63,11 @@
         "enabled": { "type": "boolean", "default": true },
         "format24": { "type": "boolean", "default": false },
         "seconds": { "type": "boolean", "default": true },
+        "date": { "type": "boolean", "default": false },
         "am_pm": { "type": "boolean", "default": true },
         "reserve_space": { "type": "boolean", "default": true },
         "position": { "type": "integer", "enum": [0, 1, 2, 3], "default": 0 },
-        "style": { "type": "integer", "enum": [0, 1, 2, 3], "default": 0 },
+        "style": { "type": "integer", "enum": [0, 1, 2, 3, 4, 5], "default": 0 },
         "scale": { "type": "number", "minimum": 0.6, "maximum": 1.6, "default": 1 },
         "primary": { "$ref": "#/$defs/color" },
         "secondary": { "$ref": "#/$defs/color" }

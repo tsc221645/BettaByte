@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "name": "Pixel ASCII",
+  "clock": {
+    "style": 5, "date": true, "seconds": true, "format24": true,
+    "scale": 1.15, "primary": "#E8EAED", "secondary": "#99BDC9"
+  },
+  "fish": { "roaming": 0.95, "vertical_activity": 0.8 }
+}

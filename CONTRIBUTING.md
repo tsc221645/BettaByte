@@ -20,6 +20,10 @@ git diff --check
 Format C++ sources with clang-format 18 using the repository configuration.
 Rendering changes also need an actual application capture and visual inspection;
 unit tests alone do not establish correct graphics output.
+For visible rendering, swimming, or UI changes, refresh the
+[project gallery](docs/gallery/README.md) with `scripts/capture-gallery.ps1` on a
+machine with an OpenGL display. Review the images and include relevant gallery
+updates in the PR. F12 saves personal diagnostic captures in ignored `captures/`.
 
 The intended main-branch policy requires passing Linux/Windows builds, quality,
 and sanitizer jobs, an up-to-date PR branch, and resolved review conversations.

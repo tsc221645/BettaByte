@@ -1,5 +1,6 @@
 #include "ui/settings_panel.h"
 #include "fish/color_presets.h"
+#include "ui/clock.h"
 
 #include <algorithm>
 #include <cmath>
@@ -52,9 +53,15 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
   const float x = static_cast<float>(GetScreenWidth()) - 552.0F, y = 16.0F;
   const float height = static_cast<float>(GetScreenHeight()) - 32.0F;
   DrawRectangleRec({x, y, 536, height}, Fade(panel, s.display.menu_opacity));
-  DrawText("BETTABYTE / AJUSTES", static_cast<int>(x) + 18, 32, 20, accent);
-  DrawText("Vista previa en vivo | Esc cancela", static_cast<int>(x) + 18, 58, 12, text);
-  const char *tabs[]{"Pez", "Nado", "ASCII", "Reloj", "Pantalla"};
+  DrawText("BETTABYTE / SETTINGS", static_cast<int>(x) + 18, 32, 20, accent);
+  DrawText("Live preview | Esc cancels", static_cast<int>(x) + 18, 58, 12, text);
+  if (button({x + 402, y + 12, 116, 27}, "Plants")) {
+    tab_ = 5;
+    active_slider_ = -1;
+  }
+  if (tab_ == 5)
+    DrawRectangle(static_cast<int>(x) + 402, static_cast<int>(y) + 38, 116, 2, accent);
+  const char *tabs[]{"Fish", "Swim", "ASCII", "Clock", "Display"};
   for (int i = 0; i < 5; ++i) {
     const Rectangle rect{x + 18 + static_cast<float>(i) * 100, y + 64, 94, 30};
     if (button(rect, tabs[i])) {
@@ -96,7 +103,7 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
   auto color = [&](const char *label, int target) {
     auto &c = color_field(s, target);
     if (button({x + 18, row, 490, 30},
-               TextFormat("%s    #%02X%02X%02X    Cambiar", label, c.r, c.g, c.b))) {
+               TextFormat("%s    #%02X%02X%02X    Change", label, c.r, c.g, c.b))) {
       color_target_ = target;
       active_slider_ = -1;
       editing_path_ = false;
@@ -109,10 +116,10 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
   };
   switch (tab_) {
   case 0:
-    slider("Tamano", s.fish.size, 0.35F, 1.1F);
-    slider("Patron de escamas", s.fish.pattern, 0, 1);
-    color("Cuerpo", 0);
-    color("Aletas", 1);
+    slider("Size", s.fish.size, 0.35F, 1.1F);
+    slider("Scale pattern", s.fish.pattern, 0, 1);
+    color("Body", 0);
+    color("Fins", 1);
     {
       auto variety = static_cast<int>(s.fish.variety);
       const int count = static_cast<int>(fish::variety_names.size());
@@ -121,7 +128,7 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
       if (button({x + 472, row, 36, 28}, ">"))
         variety = (variety + 1) % count;
       s.fish.variety = static_cast<fish::Variety>(variety);
-      DrawText(TextFormat("Variedad: %s", fish::variety_names[static_cast<std::size_t>(variety)]),
+      DrawText(TextFormat("Variety: %s", fish::variety_names[static_cast<std::size_t>(variety)]),
                static_cast<int>(x) + 66, static_cast<int>(row) + 7, 14, text);
       row += 34;
       auto pattern = static_cast<int>(s.fish.color_pattern);
@@ -131,7 +138,7 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
       if (button({x + 472, row, 36, 28}, ">"))
         pattern = (pattern + 1) % patterns;
       s.fish.color_pattern = static_cast<fish::Pattern>(pattern);
-      DrawText(TextFormat("Patron: %s", fish::pattern_names[static_cast<std::size_t>(pattern)]),
+      DrawText(TextFormat("Pattern: %s", fish::pattern_names[static_cast<std::size_t>(pattern)]),
                static_cast<int>(x) + 66, static_cast<int>(row) + 7, 14, text);
       row += 34;
       auto palette = fish::selected_color_preset(s.fish);
@@ -144,19 +151,19 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
         palette = (palette + 1) % palettes;
         fish::apply_color_preset(s.fish, static_cast<std::size_t>(palette));
       }
-      DrawText(TextFormat("Paleta: %s",
+      DrawText(TextFormat("Palette: %s",
                           palette < 0
-                              ? "Personalizada"
+                              ? "Custom"
                               : fish::color_presets()[static_cast<std::size_t>(palette)].name),
                static_cast<int>(x) + 66, static_cast<int>(row) + 7, 14, text);
       row += 34;
     }
-    color("Acento / borde", 6);
-    slider("Brillo metalico", s.fish.metallic, 0, 1);
+    color("Accent / edge", 6);
+    slider("Metallic sheen", s.fish.metallic, 0, 1);
     {
       bool ears = s.fish.elephant_ears || s.fish.variety == fish::Variety::ElephantEar;
       const bool before = ears;
-      toggle("Aletas pectorales Elephant Ear", ears);
+      toggle("Elephant Ear pectoral fins", ears);
       if (before != ears) {
         s.fish.elephant_ears = ears;
         if (!ears && s.fish.variety == fish::Variety::ElephantEar)
@@ -165,59 +172,108 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
     }
     break;
   case 1:
-    slider("Velocidad", s.fish.speed, 0.3F, 2);
-    slider("Actividad", s.fish.activity, 0, 1);
-    slider("Animacion", s.fish.animation, 0, 2);
-    slider("Movimiento vertical", s.fish.vertical_activity, 0, 1);
-    slider("Pausa minima (s)", s.fish.rest_min, 0.5F, 10);
-    slider("Pausa maxima (s)", s.fish.rest_max, 0.5F, 15);
+    slider("Speed", s.fish.speed, 0.3F, 2);
+    slider("Activity", s.fish.activity, 0, 1);
+    slider("Screen roaming", s.fish.roaming, 0, 1);
+    slider("Animation", s.fish.animation, 0, 2);
+    slider("Vertical movement", s.fish.vertical_activity, 0, 1);
+    slider("Minimum rest (s)", s.fish.rest_min, 0.5F, 10);
+    slider("Maximum rest (s)", s.fish.rest_max, 0.5F, 15);
+    toggle("Mystery mode", s.fish.mystery_mode);
     break;
   case 2:
-    integer("Tamano caracteres", s.ascii.cell_size, 3, 12);
-    slider("Brillo", s.ascii.brightness, 0.5F, 2.5F);
-    slider("Contraste", s.ascii.contrast, 0.5F, 2);
-    toggle("Monocromatico", s.ascii.monochrome);
-    color("Color monocromo", 2);
+    integer("Character size", s.ascii.cell_size, 3, 12);
+    slider("Brightness", s.ascii.brightness, 0.5F, 2.5F);
+    slider("Contrast", s.ascii.contrast, 0.5F, 2);
+    toggle("Monochrome", s.ascii.monochrome);
+    color("Monochrome tint", 2);
     break;
   case 3:
-    toggle("Mostrar reloj", s.clock.enabled);
-    toggle("Formato 24 horas", s.clock.format24);
-    toggle("Mostrar segundos", s.clock.seconds);
-    toggle("Mostrar AM/PM (12 h)", s.clock.am_pm);
-    toggle("Reservar espacio para reloj", s.clock.reserve_space);
-    slider("Tamano reloj", s.clock.scale, 0.6F, 1.6F);
+    toggle("Show clock", s.clock.enabled);
+    toggle("24-hour format", s.clock.format24);
+    toggle("Show seconds", s.clock.seconds);
+    toggle("Show AM/PM (12 h)", s.clock.am_pm);
+    toggle("Reserve space for clock", s.clock.reserve_space);
+    slider("Clock size", s.clock.scale, 0.6F, 1.6F);
     {
-      const char *positions[]{"Arriba centro", "Arriba izquierda", "Arriba derecha",
-                              "Abajo centro"};
+      const char *positions[]{"Top center", "Top left", "Top right", "Bottom center"};
       if (button({x + 18, row, 490, 23}, positions[s.clock.position])) {
         s.clock.position = (s.clock.position + 1) % 4;
       }
       row += 27;
     }
     {
-      const char *styles[]{"Estilo: Digital ASCII", "Estilo: Compacto", "Estilo: Siete segmentos",
-                           "Estilo: Analogico ASCII"};
-      if (button({x + 18, row, 490, 23}, styles[s.clock.style]))
-        s.clock.style = (s.clock.style + 1) % 4;
+      const auto label =
+          std::string("Style: ") + clock_style_names[static_cast<std::size_t>(s.clock.style)];
+      if (button({x + 18, row, 490, 23}, label.c_str()))
+        s.clock.style = (s.clock.style + 1) % config::clock_style_count;
       row += 27;
     }
-    color("Digitos", 3);
-    color("Segundos", 4);
+    color("Digits", 3);
+    color("Seconds", 4);
+    toggle("Show date", s.clock.date);
     break;
   case 4:
-    integer("FPS objetivo", s.display.fps, 15, 120);
-    integer("Resolucion interna (alto)", s.display.internal_height, 180, 1080);
-    slider("Opacidad del menu", s.display.menu_opacity, 0.2F, 0.9F);
-    color("Fondo", 5);
+    integer("Target FPS", s.display.fps, 15, 120);
+    integer("Internal render height", s.display.internal_height, 180, 1080);
+    slider("Menu opacity", s.display.menu_opacity, 0.2F, 0.9F);
+    color("Background", 5);
     break;
+  case 5: {
+    toggle("Show plants", s.plants.enabled);
+    slider("Leaf sway", s.plants.sway, 0, 1);
+    const int count = static_cast<int>(s.plants.items.size());
+    plant_index_ = std::clamp(plant_index_, 0, std::max(0, count - 1));
+    if (button({x + 18, row, 36, 27}, "<") && count > 0)
+      plant_index_ = (plant_index_ + count - 1) % count;
+    DrawText(TextFormat("Plant %d / %d", count ? plant_index_ + 1 : 0, count),
+             static_cast<int>(x) + 70, static_cast<int>(row) + 7, 14, text);
+    if (button({x + 472, row, 36, 27}, ">") && count > 0)
+      plant_index_ = (plant_index_ + 1) % count;
+    row += 34;
+    if (button({x + 18, row, 235, 27}, "Add plant")) {
+      if (count < 24) {
+        config::Settings::Plant p;
+        p.x = 0.12F + 0.19F * static_cast<float>(count % 5);
+        s.plants.items.push_back(p);
+        plant_index_ = count;
+      } else
+        message = "Maximum of 24 plants.";
+    }
+    if (button({x + 265, row, 243, 27}, "Remove plant") && !s.plants.items.empty()) {
+      s.plants.items.erase(s.plants.items.begin() + plant_index_);
+      plant_index_ = std::max(0, plant_index_ - 1);
+    }
+    row += 34;
+    if (!s.plants.items.empty()) {
+      auto &p = s.plants.items[static_cast<std::size_t>(plant_index_)];
+      int species = static_cast<int>(p.species);
+      if (button({x + 18, row, 36, 27}, "<"))
+        species = (species + 7) % 8;
+      if (button({x + 472, row, 36, 27}, ">"))
+        species = (species + 1) % 8;
+      p.species = static_cast<plants::Species>(species);
+      DrawText(plants::species_names[static_cast<std::size_t>(species)], static_cast<int>(x) + 70,
+               static_cast<int>(row) + 7, 14, text);
+      row += 34;
+      slider("Horizontal position", p.x, 0, 1);
+      slider("Vertical position", p.y, 0, 1);
+      slider("Plant size", p.size, 0.2F, 2);
+      slider("Depth", p.depth, 0, 1);
+    } else {
+      DrawText("Add a plant to place it in the aquarium.", static_cast<int>(x) + 18,
+               static_cast<int>(row) + 8, 14, text);
+    }
+    break;
+  }
   }
   if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
     active_slider_ = -1;
   config::validate(s);
 
   const float footer = static_cast<float>(GetScreenHeight()) - 166;
-  DrawText("Archivo JSON para importar / exportar:", static_cast<int>(x) + 18,
-           static_cast<int>(footer), 12, text);
+  DrawText("JSON file to import / export:", static_cast<int>(x) + 18, static_cast<int>(footer), 12,
+           text);
   if (exchange_path_[0] == '\0') {
     const auto path = (save_path.parent_path() / "exchange.json").string();
     std::snprintf(exchange_path_.data(), exchange_path_.size(), "%s", path.c_str());
@@ -249,17 +305,17 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
   DrawText(exchange_path_.data(), static_cast<int>(field.x) + 4, static_cast<int>(field.y) + 6, 12,
            editing_path_ ? accent : text);
   EndScissorMode();
-  if (button({x + 18, footer + 48, 112, 28}, "Importar")) {
+  if (button({x + 18, footer + 48, 112, 28}, "Import")) {
     const auto result = config::load(exchange_path_.data(), true);
     if (result.valid) {
       s = result.settings;
-      message = "Importado. Guardar para conservar. " + result.message;
+      message = "Imported. Save to keep changes. " + result.message;
     } else
-      message = "No se pudo importar: " + result.message;
+      message = "Could not import: " + result.message;
   }
-  if (button({x + 138, footer + 48, 112, 28}, "Exportar")) {
+  if (button({x + 138, footer + 48, 112, 28}, "Export")) {
     std::string error;
-    message = config::save(exchange_path_.data(), s, error) ? "Exportado." : error;
+    message = config::save(exchange_path_.data(), s, error) ? "Exported." : error;
   }
   constexpr const char *presets[]{"midnight", "crimson", "ghost", "terminal", "natural", "galaxy"};
   if (button({x + 258, footer + 48, 250, 28}, TextFormat("Preset: %s", presets[preset_index_]))) {
@@ -267,27 +323,27 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
         std::filesystem::path("presets") / (std::string(presets[preset_index_]) + ".json"), true);
     if (result.valid) {
       s = result.settings;
-      message = std::string("Preset ") + presets[preset_index_] + " en vista previa.";
+      message = std::string("Previewing preset: ") + presets[preset_index_] + ".";
     } else
-      message = "Error de preset: " + result.message;
+      message = "Preset error: " + result.message;
     preset_index_ = (preset_index_ + 1) % 6;
   }
-  if (button({x + 18, footer + 83, 112, 28}, "Guardar")) {
+  if (button({x + 18, footer + 83, 112, 28}, "Save")) {
     std::string error;
     if (config::save(save_path, s, error)) {
       snapshot_ = s;
       visible = false;
-      message = "Ajustes guardados.";
+      message = "Settings saved.";
     } else
       message = error;
   }
-  if (button({x + 138, footer + 83, 112, 28}, "Cancelar")) {
+  if (button({x + 138, footer + 83, 112, 28}, "Cancel")) {
     s = snapshot_;
     visible = false;
   }
-  if (button({x + 258, footer + 83, 112, 28}, "Restaurar")) {
+  if (button({x + 258, footer + 83, 112, 28}, "Restore")) {
     s = config::Settings{};
-    message = "Predeterminados en vista previa.";
+    message = "Previewing defaults. Save to keep changes.";
   }
   BeginScissorMode(static_cast<int>(x) + 18, static_cast<int>(footer) + 119, 490, 30);
   DrawText(message.c_str(), static_cast<int>(x) + 18, static_cast<int>(footer) + 119, 12, accent);

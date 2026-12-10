@@ -83,15 +83,25 @@ int main() {
     click(1080, 95); // Clock tab.
     click(800, 325); // Style selector.
     check(settings.clock.style == 1, "Clock style selector failed");
+    for (int i = 1; i <= cfg::clock_style_count; ++i) {
+      click(800, 325);
+      check(settings.clock.style == (i + 1) % cfg::clock_style_count,
+            "Clock selector missed a style");
+    }
+    click(800, 425);
+    check(settings.clock.date, "Date preview did not enable");
     click(800, 135); // Visibility toggle.
     check(!settings.clock.enabled, "Clock toggle failed");
     panel.toggle(settings);
     check(settings.clock.enabled, "Clock preview was not cancelled");
     check(settings.clock.style == 0, "Clock style was not cancelled");
+    check(!settings.clock.date, "Date preview did not cancel");
     panel.toggle(settings);
     click(800, 325);
+    click(800, 425);
     click(790, 650);
     check(cfg::load(path, true).settings.clock.style == 1, "Clock style did not persist");
+    check(cfg::load(path, true).settings.clock.date, "Date did not persist");
 
     panel.toggle(settings);
     click(790, 95);   // Fish tab.
@@ -182,6 +192,38 @@ int main() {
     panel.toggle(settings);
     check(settings.display.menu_opacity == previous_opacity, "Opacity preview did not cancel");
 
+    const auto before_plants = settings;
+    panel.toggle(settings);
+    click(1170, 40); // Plant editor shortcut.
+    click(800, 225); // Add.
+    check(settings.plants.items.size() == 1, "Plant editor did not add an instance");
+    for (int i = 0; i < 8; ++i) {
+      click(1230, 257);
+      check(static_cast<int>(settings.plants.items[0].species) == (i + 1) % 8,
+            "Plant selector missed a species");
+    }
+    click(1110, 287); // Horizontal placement.
+    check(settings.plants.items[0].x > 0.6F, "Plant placement slider failed");
+    click(890, 95);  // Swim.
+    click(800, 312); // Mystery mode.
+    check(settings.fish.mystery_mode, "Mystery toggle failed");
+    panel.toggle(settings);
+    check(settings == before_plants, "Plant and Mystery previews did not cancel");
+    panel.toggle(settings);
+    click(1170, 40);
+    click(800, 225);
+    click(890, 95);
+    click(800, 312);
+    click(790, 650);
+    check(cfg::load(path, true).settings.plants.items.size() == 1, "Plant placement did not save");
+    check(cfg::load(path, true).settings.fish.mystery_mode, "Mystery mode did not save");
+    panel.toggle(settings);
+    click(1170, 40);
+    click(1050, 225); // Delete selected plant.
+    check(settings.plants.items.empty(), "Plant deletion failed");
+    panel.toggle(settings);
+    check(settings.plants.items.size() == 1, "Plant deletion did not cancel");
+
     std::tm time{};
     auto clock = cfg::Settings{}.clock;
     check(std::string(bettabyte::ui::clock_text(clock, time).data()) == "12:00:00 AM",
@@ -196,25 +238,40 @@ int main() {
     time.tm_hour = 22;
     time.tm_min = 8;
     time.tm_sec = 35;
+    time.tm_year = 126;
+    time.tm_mon = 11;
+    time.tm_mday = 10;
+    time.tm_wday = 4;
+    check(std::string(bettabyte::ui::clock_date(time).data()) == "Thursday 10 December 2026",
+          "Clock date formatting failed");
     clock = cfg::Settings{}.clock;
-    const auto gallery = LoadRenderTexture(1280, 720);
+    const auto gallery = LoadRenderTexture(1280, 1080);
     BeginDrawing();
     BeginTextureMode(gallery);
     ClearBackground({5, 10, 19, 255});
-    const char *labels[]{"DIGITAL ASCII", "COMPACTO", "SIETE SEGMENTOS", "ANALOGICO ASCII"};
-    for (int style = 0; style < 4; ++style) {
+    for (int style = 0; style < cfg::clock_style_count; ++style) {
       clock.style = style;
-      for (int position = 0; position < 4; ++position) {
-        clock.position = position;
-        const auto b = bettabyte::ui::clock_bounds(clock, 800, 720);
-        check(b.x >= 0 && b.y >= 0 && b.x + b.width <= 800 && b.y + b.height <= 720,
-              "Clock outside viewport");
-      }
+      for (bool seconds : {false, true})
+        for (bool date : {false, true})
+          for (float scale : {0.6F, 1.6F})
+            for (int position = 0; position < 4; ++position) {
+              clock.seconds = seconds;
+              clock.date = date;
+              clock.scale = scale;
+              clock.position = position;
+              const auto b = bettabyte::ui::clock_bounds(clock, 800, 720);
+              check(b.x >= 0 && b.y >= 0 && b.x + b.width <= 800 && b.y + b.height <= 720,
+                    "Clock outside viewport");
+            }
+      clock.seconds = true;
+      clock.date = true;
+      clock.scale = 1;
       clock.position = 0;
       const auto b = bettabyte::ui::clock_bounds(clock, 1280, 720);
       const float x = static_cast<float>((style % 2) * 620 + 40),
-                  y = static_cast<float>((style / 2) * 310 + 40);
-      DrawText(labels[style], static_cast<int>(x), static_cast<int>(y), 16, {174, 205, 221, 255});
+                  y = static_cast<float>((style / 2) * 350 + 25);
+      DrawText(bettabyte::ui::clock_style_names[static_cast<std::size_t>(style)],
+               static_cast<int>(x), static_cast<int>(y), 16, {174, 205, 221, 255});
       Camera2D camera{};
       camera.target = {b.x, b.y};
       camera.offset = {x, y + 35};

@@ -44,9 +44,8 @@ struct Shape {
   Vec3 up;
 
   Vector3 point(float x, float y, float z) const {
-    const float flex = std::max(0.0F, 0.4F - x);
-    const float strength = 0.014F + fish.velocity.length() * 0.085F;
-    z += std::sin(fish.swim_phase + x * 3.0F) * flex * flex * strength * fish.animation_intensity;
+    z += fish::body_lateral_offset(x, fish.swim_phase, fish.swim_effort, fish.turn_bend,
+                                   fish.animation_intensity);
     if (x > 0.45F) {
       y *= form.head;
       z *= form.head;
@@ -83,8 +82,10 @@ void tail(const Shape &shape) {
   constexpr int rays = 80, rings = 14;
   auto vertex = [&](int i, int j) {
     const float u = static_cast<float>(i) / rays, r = static_cast<float>(j) / rings;
-    const auto p = fish::tail_point(shape.form, u, r, shape.fish.animation_time,
-                                    shape.fish.swim_phase, shape.fish.animation_intensity);
+    const auto p =
+        fish::tail_point(shape.form, u, r, shape.fish.animation_time,
+                         shape.fish.swim_phase - shape.fish.turn_bend * 0.55F,
+                         shape.fish.animation_intensity * (0.25F + 0.75F * shape.fish.swim_effort));
     return shape.point(p.x, p.y, p.z);
   };
   for (int i = 0; i < rays; ++i)
@@ -102,8 +103,9 @@ void ribbon(const Shape &shape, float sign) {
   constexpr int rays = 56, rings = 12;
   auto vertex = [&](int i, int j) {
     const float u = static_cast<float>(i) / rays, r = static_cast<float>(j) / rings;
-    const auto p = fish::ribbon_point(shape.form, u, r, sign, shape.fish.animation_time,
-                                      shape.fish.swim_phase, shape.fish.animation_intensity);
+    const auto p = fish::ribbon_point(
+        shape.form, u, r, sign, shape.fish.animation_time, shape.fish.swim_phase,
+        shape.fish.animation_intensity * (0.45F + 0.55F * shape.fish.swim_effort));
     return shape.point(p.x, p.y, p.z);
   };
   for (int i = 0; i < rays; ++i)
@@ -172,8 +174,14 @@ void draw_betta(const simulation::Fish &fish, const config::Settings::Fish &sett
   auto side = cross(forward, {0, 1, 0}).normalized();
   if (side.length_squared() < 0.01F)
     side = {0, 0, 1};
-  const Shape shape{fish,    settings, fish::form(settings.variety),
-                    forward, side,     cross(side, forward).normalized()};
+  const auto upright = cross(side, forward).normalized();
+  const float bank = fish.roll + fish.bank * std::min(1.0F, fish.animation_intensity);
+  const Shape shape{fish,
+                    settings,
+                    fish::form(settings.variety),
+                    forward,
+                    side * std::cos(bank) + upright * std::sin(bank),
+                    upright * std::cos(bank) - side * std::sin(bank)};
   tail(shape);
   ribbon(shape, 1);
   ribbon(shape, -1);
@@ -202,7 +210,9 @@ void draw_betta(const simulation::Fish &fish, const config::Settings::Fish &sett
       const float a = static_cast<float>(i) * pi / 24;
       const float b = static_cast<float>(i + 1) * pi / 24;
       const float flutter =
-          0.07F * std::sin(fish.animation_time * 10.0F + sign) * fish.animation_intensity;
+          (0.045F + 0.035F * (1 - fish.swim_effort)) *
+          std::sin(fish.animation_time * (8.0F + 3.0F * fish.swim_effort) + sign * 1.1F) *
+          fish.animation_intensity;
       auto edge = [&](float angle) {
         return shape.point(0.37F - std::sin(angle) * 0.30F * ear,
                            -0.04F - std::cos(angle) * 0.27F * ear,

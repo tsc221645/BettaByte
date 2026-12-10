@@ -55,6 +55,7 @@ struct Form {
   bool crown = false, double_tail = false, veil = false, short_fin = false, alien = false;
 };
 Form form(Variety variety);
+float body_lateral_offset(float x, float phase, float effort, float turn, float intensity);
 // Local fin coordinates before body orientation/deformation. Inputs u/r lie in [0,1].
 simulation::Vec3 tail_point(const Form &form, float u, float radius, float time, float phase,
                             float intensity);

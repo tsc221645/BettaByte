@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "name": "Mystery mode",
+  "fish": { "mystery_mode": true, "vertical_activity": 0.85, "roaming": 0.95,
+            "body_color": "#9C8CFA", "fin_color": "#5986ED", "accent_color": "#E5BDEB" },
+  "clock": { "style": 4, "date": true }
+}

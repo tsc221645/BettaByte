@@ -86,14 +86,26 @@ void validate(Settings &s) {
       static_cast<unsigned int>(bettabyte::fish::Pattern::Count))
     s.fish.color_pattern = bettabyte::fish::Pattern::Bicolor;
   range(s.fish.rest_min, 0.5F, 10.0F, 1.0F);
-  range(s.fish.vertical_activity, 0.0F, 1.0F, 0.65F);
+  range(s.fish.vertical_activity, 0.0F, 1.0F, 0.8F);
+  range(s.fish.roaming, 0.0F, 1.0F, 0.9F);
   range(s.fish.rest_max, s.fish.rest_min, 15.0F, 4.0F);
+  range(s.plants.sway, 0, 1, 0.65F);
+  if (s.plants.items.size() > 24)
+    s.plants.items.resize(24);
+  for (auto &p : s.plants.items) {
+    if (static_cast<std::size_t>(p.species) >= plants::species_ids.size())
+      p.species = plants::Species::JavaFern;
+    range(p.x, 0, 1, 0.2F);
+    range(p.y, 0, 1, 0.92F);
+    range(p.size, 0.2F, 2.0F, 0.8F);
+    range(p.depth, 0, 1, 0.35F);
+  }
   range(s.ascii.brightness, 0.5F, 2.5F, 1.45F);
   range(s.ascii.contrast, 0.5F, 2.0F, 1.0F);
   s.ascii.cell_size = std::clamp(s.ascii.cell_size, 3, 12);
   range(s.clock.scale, 0.6F, 1.6F, 1.0F);
   s.clock.position = std::clamp(s.clock.position, 0, 3);
-  s.clock.style = std::clamp(s.clock.style, 0, 3);
+  s.clock.style = std::clamp(s.clock.style, 0, clock_style_count - 1);
   s.display.fps = std::clamp(s.display.fps, 15, 120);
   range(s.display.menu_opacity, 0.2F, 0.9F, 0.55F);
   s.display.internal_height = std::clamp(s.display.internal_height, 180, 1080);
@@ -155,6 +167,7 @@ LoadResult load(const std::filesystem::path &path, bool required) {
     read(fish, "pattern", s.fish.pattern, repaired);
     read(fish, "metallic", s.fish.metallic, repaired);
     read(fish, "elephant_ears", s.fish.elephant_ears, repaired);
+    read(fish, "mystery_mode", s.fish.mystery_mode, repaired);
     if (fish.contains("variety")) {
       const auto parsed = fish["variety"].is_string()
                               ? bettabyte::fish::parse_variety(fish["variety"].get<std::string>())
@@ -176,10 +189,46 @@ LoadResult load(const std::filesystem::path &path, bool required) {
     }
     read(fish, "rest_min", s.fish.rest_min, repaired);
     read(fish, "vertical_activity", s.fish.vertical_activity, repaired);
+    read(fish, "roaming", s.fish.roaming, repaired);
     read(fish, "rest_max", s.fish.rest_max, repaired);
     read_color(fish, "body_color", s.fish.body, repaired);
     read_color(fish, "fin_color", s.fish.fins, repaired);
     read_color(fish, "accent_color", s.fish.accent, repaired);
+    const auto vegetation = section("plants");
+    read(vegetation, "enabled", s.plants.enabled, repaired);
+    read(vegetation, "sway", s.plants.sway, repaired);
+    if (vegetation.contains("items")) {
+      if (!vegetation["items"].is_array())
+        repaired = true;
+      else {
+        const auto &items = vegetation["items"];
+        if (items.size() > 24)
+          repaired = true;
+        for (std::size_t i = 0; i < std::min<std::size_t>(24, items.size()); ++i) {
+          const auto &entry = items[i];
+          if (!entry.is_object()) {
+            repaired = true;
+            continue;
+          }
+          Settings::Plant p;
+          if (entry.contains("species")) {
+            const auto parsed = entry["species"].is_string()
+                                    ? plants::parse_species(entry["species"].get<std::string>())
+                                    : std::nullopt;
+            if (!parsed) {
+              repaired = true;
+              continue;
+            }
+            p.species = *parsed;
+          }
+          read(entry, "x", p.x, repaired);
+          read(entry, "y", p.y, repaired);
+          read(entry, "size", p.size, repaired);
+          read(entry, "depth", p.depth, repaired);
+          s.plants.items.push_back(p);
+        }
+      }
+    }
     read(ascii, "cell_size", s.ascii.cell_size, repaired);
     read(ascii, "brightness", s.ascii.brightness, repaired);
     read(ascii, "contrast", s.ascii.contrast, repaired);
@@ -188,6 +237,7 @@ LoadResult load(const std::filesystem::path &path, bool required) {
     read(clock, "enabled", s.clock.enabled, repaired);
     read(clock, "format24", s.clock.format24, repaired);
     read(clock, "seconds", s.clock.seconds, repaired);
+    read(clock, "date", s.clock.date, repaired);
     read(clock, "am_pm", s.clock.am_pm, repaired);
     read(clock, "reserve_space", s.clock.reserve_space, repaired);
     read(clock, "position", s.clock.position, repaired);
@@ -221,45 +271,56 @@ bool save(const std::filesystem::path &path, const Settings &input, std::string 
   error.clear();
   auto s = input;
   validate(s);
-  const json root = {{"schema_version", 1},
-                     {"fish",
-                      {{"size", s.fish.size},
-                       {"variety", std::string(bettabyte::fish::id(s.fish.variety))},
-                       {"color_pattern", std::string(bettabyte::fish::id(s.fish.color_pattern))},
-                       {"elephant_ears", s.fish.elephant_ears},
-                       {"metallic", s.fish.metallic},
-                       {"accent_color", hex(s.fish.accent)},
-                       {"speed", s.fish.speed},
-                       {"activity", s.fish.activity},
-                       {"animation", s.fish.animation},
-                       {"pattern", s.fish.pattern},
-                       {"rest_min", s.fish.rest_min},
-                       {"vertical_activity", s.fish.vertical_activity},
-                       {"rest_max", s.fish.rest_max},
-                       {"body_color", hex(s.fish.body)},
-                       {"fin_color", hex(s.fish.fins)}}},
-                     {"ascii",
-                      {{"cell_size", s.ascii.cell_size},
-                       {"brightness", s.ascii.brightness},
-                       {"contrast", s.ascii.contrast},
-                       {"monochrome", s.ascii.monochrome},
-                       {"tint", hex(s.ascii.tint)}}},
-                     {"clock",
-                      {{"enabled", s.clock.enabled},
-                       {"format24", s.clock.format24},
-                       {"seconds", s.clock.seconds},
-                       {"am_pm", s.clock.am_pm},
-                       {"reserve_space", s.clock.reserve_space},
-                       {"position", s.clock.position},
-                       {"style", s.clock.style},
-                       {"scale", s.clock.scale},
-                       {"primary", hex(s.clock.primary)},
-                       {"secondary", hex(s.clock.secondary)}}},
-                     {"display",
-                      {{"fps", s.display.fps},
-                       {"menu_opacity", s.display.menu_opacity},
-                       {"internal_height", s.display.internal_height},
-                       {"background", hex(s.display.background)}}}};
+  json root = {{"schema_version", 1},
+               {"fish",
+                {{"size", s.fish.size},
+                 {"variety", std::string(bettabyte::fish::id(s.fish.variety))},
+                 {"color_pattern", std::string(bettabyte::fish::id(s.fish.color_pattern))},
+                 {"elephant_ears", s.fish.elephant_ears},
+                 {"mystery_mode", s.fish.mystery_mode},
+                 {"metallic", s.fish.metallic},
+                 {"accent_color", hex(s.fish.accent)},
+                 {"speed", s.fish.speed},
+                 {"activity", s.fish.activity},
+                 {"animation", s.fish.animation},
+                 {"pattern", s.fish.pattern},
+                 {"rest_min", s.fish.rest_min},
+                 {"vertical_activity", s.fish.vertical_activity},
+                 {"roaming", s.fish.roaming},
+                 {"rest_max", s.fish.rest_max},
+                 {"body_color", hex(s.fish.body)},
+                 {"fin_color", hex(s.fish.fins)}}},
+               {"ascii",
+                {{"cell_size", s.ascii.cell_size},
+                 {"brightness", s.ascii.brightness},
+                 {"contrast", s.ascii.contrast},
+                 {"monochrome", s.ascii.monochrome},
+                 {"tint", hex(s.ascii.tint)}}},
+               {"clock",
+                {{"enabled", s.clock.enabled},
+                 {"format24", s.clock.format24},
+                 {"seconds", s.clock.seconds},
+                 {"date", s.clock.date},
+                 {"am_pm", s.clock.am_pm},
+                 {"reserve_space", s.clock.reserve_space},
+                 {"position", s.clock.position},
+                 {"style", s.clock.style},
+                 {"scale", s.clock.scale},
+                 {"primary", hex(s.clock.primary)},
+                 {"secondary", hex(s.clock.secondary)}}},
+               {"display",
+                {{"fps", s.display.fps},
+                 {"menu_opacity", s.display.menu_opacity},
+                 {"internal_height", s.display.internal_height},
+                 {"background", hex(s.display.background)}}}};
+  json instances = json::array();
+  for (const auto &p : s.plants.items)
+    instances.push_back({{"species", std::string(plants::id(p.species))},
+                         {"x", p.x},
+                         {"y", p.y},
+                         {"size", p.size},
+                         {"depth", p.depth}});
+  root["plants"] = {{"enabled", s.plants.enabled}, {"sway", s.plants.sway}, {"items", instances}};
   auto temporary = path;
   temporary += ".tmp";
   try {

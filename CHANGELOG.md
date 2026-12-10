@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+- Standardized menus, controls, clock style names, status messages, screenshot
+  notices and user documentation on English; refreshed native application captures.
+
+- Increased body/tail curvature during turns and vertical exploration; added a
+  saved Mystery mode with four to seven rapid yaw turns and two to four barrel
+  rolls per stop, followed by travel to another random location.
+- Fixed plant size changing with fish variety, size or Mystery framing by
+  compensating the complete 3D plant geometry for camera distance.
+- Added eight reference-driven procedural water plant forms, per-instance placement
+  controls, leaf sway, validated persistence, presets, and ASCII plant captures.
+
+- Added Terminal relief and Pixel ASCII clock faces, optional dates on every face,
+  clock presets, persisted controls, and responsive bounds for all six styles.
+- Added effort-driven tail beats, delayed fin waves, turn bending and subtle banking,
+  wider destinations, earlier turns, and sustained cruising through transitions.
+
+- Statically linked the MinGW threading runtime on Windows to prevent silent
+  startup failures caused by Conda's incompatible `libwinpthread-1.dll`.
+
+- Added configurable screen roaming, longer crossings, diagonal exploration, and
+  fewer arrival pauses while preserving bounded turns and acceleration.
+- Added F12 PNG captures, seeded diagnostic captures at a chosen simulation time,
+  and a reproducible gallery refresh script with image hashes and source metadata.
+
 - Added adjustable translucent menus and kept the color picker inside the panel
   so the swimming area remains visible during color changes.
 - Added configurable vertical exploration, alternate height-band destinations,

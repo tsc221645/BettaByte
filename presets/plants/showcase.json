@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "name": "Water plant collection",
+  "fish": { "body_color": "#55BFF4", "fin_color": "#5768DD", "vertical_activity": 0.85 },
+  "plants": {
+    "enabled": true, "sway": 0.7,
+    "items": [
+      { "species": "java-fern", "x": 0.06, "y": 0.96, "size": 0.9, "depth": 0.2 },
+      { "species": "anubias", "x": 0.20, "y": 0.95, "size": 1.2, "depth": 0.35 },
+      { "species": "marimo", "x": 0.34, "y": 0.96, "size": 0.8, "depth": 0.5 },
+      { "species": "cryptocoryne", "x": 0.46, "y": 0.97, "size": 0.8, "depth": 0.3 },
+      { "species": "water-sprite", "x": 0.59, "y": 0.96, "size": 1.1, "depth": 0.15 },
+      { "species": "betta-bulb", "x": 0.72, "y": 0.97, "size": 1.0, "depth": 0.3 },
+      { "species": "sword", "x": 0.84, "y": 0.96, "size": 1.0, "depth": 0.2 },
+      { "species": "vallisneria", "x": 0.95, "y": 0.97, "size": 1.4, "depth": 0.1 }
+    ]
+  }
+}
