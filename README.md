@@ -15,6 +15,10 @@ clock styles, and settings screenshots. Press F12 in the application to save a c
 - Luminance-based glyph selection using the traditional ` .:-=+*#%@` character set.
 - Configurable internal render resolution and character-grid dimensions.
 - Local JSON presets and offline operation.
+- Eight procedural aquatic plant forms with placement, size, depth, and sway controls.
+- Optional Mystery mode with rapid spins and barrel rolls at randomly selected stops.
+- Six clock faces, including beveled terminal and pixel ASCII styles, with
+  configurable seconds, AM/PM, and an optional local date.
 - Architecture prepared for autonomous Betta splendens simulation, procedural environments, and platform integrations.
 
 ## Technology
@@ -75,11 +79,13 @@ The test suite currently contains lightweight unit tests and will grow with the 
 
 ## Configuration
 
-Press **Esc** to open the settings panel. Preview fish colors, size, swimming,
-ASCII rendering, clock appearance, and display settings immediately. **Guardar**
-saves changes; **Cancelar** or Esc restores the settings from when the panel opened.
+The application interface is in English.
 
-The Pez tab includes eight selectable betta forms, an optional elephant-ear fin
+Press **Esc** to open the settings panel. Preview fish colors, size, swimming,
+ASCII rendering, clock appearance, and display settings immediately. **Save**
+saves changes; **Cancel** or Esc restores the settings from when the panel opened.
+
+The Fish tab includes eight selectable betta forms, an optional elephant-ear fin
 modifier, and 17 common-color palettes. Variety and color are independent; the
 visual picker also lets you customize body, fins, and accent colors. See
 [betta varieties and colors](docs/development/betta-varieties.md) for the reference

@@ -38,7 +38,11 @@ try {
     @{ file = 'aquarium.png'; preset = 'colors/butterfly'; seconds = 12; settings = $false },
     @{ file = 'swimming-24s.png'; preset = 'colors/butterfly'; seconds = 24; settings = $false },
     @{ file = 'swimming-40s.png'; preset = 'colors/butterfly'; seconds = 40; settings = $false },
-    @{ file = 'settings.png'; preset = 'varieties/crowntail'; seconds = 12; settings = $true }
+    @{ file = 'settings.png'; preset = 'varieties/crowntail'; seconds = 12; settings = $true },
+    @{ file = 'clock-terminal.png'; preset = 'clocks/terminal'; seconds = 24; settings = $false },
+    @{ file = 'clock-pixel.png'; preset = 'clocks/pixel'; seconds = 40; settings = $false },
+    @{ file = 'planted-aquarium.png'; preset = 'plants/showcase'; seconds = 24; settings = $false },
+    @{ file = 'mystery.png'; preset = 'mystery'; seconds = 12; settings = $false }
   )
   $entries = @()
   # Capture presets, not the owner's private settings; this path is never saved.
@@ -58,7 +62,9 @@ try {
   $comparisons = @(
     @{ file = 'varieties.png'; source = 'betta-varieties-preview.png'; kind = 'rendered variety comparison' },
     @{ file = 'colors.png'; source = 'betta-colors-preview.png'; kind = 'rendered pigment comparison' },
-    @{ file = 'clocks.png'; source = "build/$Configuration/clock-styles-preview.png"; kind = 'rendered clock comparison at 22:08:35' }
+    @{ file = 'clocks.png'; source = "build/$Configuration/clock-styles-preview.png"; kind = 'six rendered clock styles at 22:08:35 on 2026-12-10' },
+    @{ file = 'plants.png'; source = 'water-plants-preview.png'; kind = 'eight original procedural plant forms rendered through ASCII' },
+    @{ file = 'rolls.png'; source = 'betta-rolls-preview.png'; kind = 'four fixed longitudinal roll poses rendered through ASCII' }
   )
   foreach ($comparison in $comparisons) {
     $source = Join-Path $projectRoot $comparison.source

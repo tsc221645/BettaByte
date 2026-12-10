@@ -62,8 +62,8 @@ is the existing scale-shading control, not an animation or genetic parameter.
 
 ## Controls and files
 
-Open Esc > Pez. Use the arrows beside Variedad, Patron, and Paleta to browse.
-Paleta applies the actual pigment pattern, body/fin/accent colors, and metallic
+Open Esc > Fish. Use the arrows beside Variety, Pattern, and Palette to browse.
+Palette applies the actual pigment pattern, body/fin/accent colors, and metallic
 intensity while leaving fish geometry, size, animation, clock, and background alone.
 Use the visual color pickers to customize the result. Save/Cancel/Restore and
 import/export retain the same preview semantics as the other settings.
@@ -88,7 +88,7 @@ Configuration fields are:
 Eight variety examples are in `presets/varieties/`, and 17 palette examples are
 in `presets/colors/`. These are complete *partial configurations*: loading one
 through the CLI/import path fills omitted sections with defaults. The panel's
-Paleta control, in contrast, applies pigment changes to the current fish only.
+Palette control, in contrast, applies pigment changes to the current fish only.
 
 ```powershell
 .\build\debug\bettabyte.exe --preset varieties/crowntail
