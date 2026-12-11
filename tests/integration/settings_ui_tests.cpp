@@ -186,8 +186,41 @@ int main() {
     check(cfg::load(path, true).settings == settings, "Appearance cancel did not restore settings");
     panel.toggle(settings);
     click(1190, 95); // Display tab.
+    check(settings.display.monitor == -1, "Unexpected initial monitor selection");
+    click(800, 136); // Select first monitor.
+    check(settings.display.monitor == 0, "Monitor selector failed");
+    for (int i = 0; i < GetMonitorCount(); ++i)
+      click(800, 136);
+    check(settings.display.monitor == -1, "Monitor selector did not wrap to automatic");
+#ifdef _WIN32
+    click(800, 216);
+#else
+    click(800, 189);
+#endif
+    check(settings.display.span_monitors, "Extended aquarium toggle failed");
+    click(800, 136);
+    check(!settings.display.span_monitors, "Selecting one monitor did not leave extended mode");
+    for (int i = 0; i < GetMonitorCount(); ++i)
+      click(800, 136);
+    const auto monitor_preview = LoadRenderTexture(1280, 720);
+    BeginDrawing();
+    BeginTextureMode(monitor_preview);
+    ClearBackground({5, 10, 19, 255});
+    panel.draw(settings, path);
+    EndTextureMode();
+    EndDrawing();
+    auto monitor_image = LoadImageFromTexture(monitor_preview.texture);
+    ImageFlipVertical(&monitor_image);
+    check(ExportImage(monitor_image, "monitor-settings-preview.png"),
+          "Monitor panel capture failed");
+    UnloadImage(monitor_image);
+    UnloadRenderTexture(monitor_preview);
     const float previous_opacity = settings.display.menu_opacity;
-    click(960, 184); // Opacity slider.
+#ifdef _WIN32
+    click(960, 290); // Opacity slider below monitor controls.
+#else
+    click(960, 263);
+#endif
     check(settings.display.menu_opacity < previous_opacity, "Menu opacity slider failed");
     panel.toggle(settings);
     check(settings.display.menu_opacity == previous_opacity, "Opacity preview did not cancel");

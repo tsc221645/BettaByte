@@ -1,0 +1,46 @@
+name: Windows packages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+      - name: Configure
+        run: cmake --preset release -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_DISABLE_FIND_PACKAGE_raylib=ON
+      - name: Build and test
+        run: |
+          cmake --build --preset release --parallel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --preset release --output-on-failure
+      - name: Package portable ZIP
+        run: cpack --config build/release/CPackConfig.cmake -B build/packages -G ZIP
+      - name: Package installer
+        run: |
+          choco install nsis --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PATH = "${env:ProgramFiles(x86)}\NSIS;$env:PATH"
+          cpack --config build/release/CPackConfig.cmake -B build/packages -G NSIS
+      - name: Package Lively wallpaper
+        run: ./scripts/package-lively.ps1
+      - name: Record checksums
+        run: |
+          Get-ChildItem build/packages -File | Where-Object Extension -in '.zip','.exe' | ForEach-Object {
+            $hash = Get-FileHash $_.FullName -Algorithm SHA256
+            "$($hash.Hash.ToLowerInvariant())  $($_.Name)"
+          } | Set-Content build/packages/SHA256SUMS.txt
+      - name: Upload packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BettaByte-Windows
+          path: |
+            build/packages/*.zip
+            build/packages/*.exe
+            build/packages/SHA256SUMS.txt
+          if-no-files-found: error

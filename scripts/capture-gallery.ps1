@@ -35,6 +35,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Cannot determine the source revision.' }
   $dirty = [bool](& git status --porcelain --untracked-files=no)
   $captures = @(
+    @{ file = 'spanning.png'; preset = 'plants/showcase'; seconds = 40; settings = $false; span = $true },
     @{ file = 'aquarium.png'; preset = 'colors/butterfly'; seconds = 12; settings = $false },
     @{ file = 'swimming-24s.png'; preset = 'colors/butterfly'; seconds = 24; settings = $false },
     @{ file = 'swimming-40s.png'; preset = 'colors/butterfly'; seconds = 40; settings = $false },
@@ -52,14 +53,17 @@ try {
     $captureArgs = @('--config', $unusedSettings, '--preset', $capture.preset,
       '--seed', '1337', '--capture', $destination, '--capture-at', [string]$capture.seconds)
     if ($capture.settings) { $captureArgs += '--capture-settings' }
+    if ($capture.span) { $captureArgs += '--span' }
     Invoke-Native -Program $executable -Arguments $captureArgs
     $entries += [ordered]@{
       file = $capture.file; kind = 'application'; preset = $capture.preset;
       seed = 1337; simulated_seconds = $capture.seconds; settings_panel = $capture.settings;
+      span_monitors = [bool]$capture.span;
       sha256 = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
     }
   }
   $comparisons = @(
+    @{ file = 'monitors.png'; source = "build/$Configuration/monitor-settings-preview.png"; kind = 'native Display panel with monitor selection and independent aquarium launcher' },
     @{ file = 'varieties.png'; source = 'betta-varieties-preview.png'; kind = 'rendered variety comparison' },
     @{ file = 'colors.png'; source = 'betta-colors-preview.png'; kind = 'rendered pigment comparison' },
     @{ file = 'clocks.png'; source = "build/$Configuration/clock-styles-preview.png"; kind = 'six rendered clock styles at 22:08:35 on 2026-12-10' },
