@@ -1,6 +1,25 @@
 # Changelog
 
+- Hardened configuration nesting and reads, rejected reserved device profile names,
+  and removed unused external font loaders from bundled release builds after advisory review.
+
+- Added a continuous extended aquarium across monitors, with a saved Display toggle, F11, and `--span`.
+
+- Added monitor selection, independent named profiles, and a Windows multi-monitor launcher.
+- Added independent screen saver windows across monitors with supervised shutdown.
+
+- Added supplied BettaByte branding to Windows executables, window icons, and installers.
+- Added a borderless `--wallpaper` mode and a dedicated Lively import archive.
+
 ## [Unreleased]
+
+- Built the Windows application and SCR with the GUI subsystem so Start menu
+  launches do not open a console window; command-line arguments remain supported.
+
+- Added portable Windows ZIP/NSIS packaging, executable-relative resources,
+  screensaver launch/configuration/preview modes, and a manual package workflow.
+- Added a Code of Conduct, security reporting policy, and structured GitHub bug
+  and feature request forms.
 
 - Standardized menus, controls, clock style names, status messages, screenshot
   notices and user documentation on English; refreshed native application captures.

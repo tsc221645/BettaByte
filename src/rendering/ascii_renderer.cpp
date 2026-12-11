@@ -1,4 +1,5 @@
 #include "rendering/ascii_renderer.h"
+#include "core/resources.h"
 
 #include <algorithm>
 #include <array>
@@ -8,7 +9,8 @@ namespace bettabyte::rendering {
 AsciiRenderer::AsciiRenderer(const int render_width, const int render_height, const int columns,
                              const int rows)
     : scene_(LoadRenderTexture(render_width, render_height)),
-      shader_(LoadShader(nullptr, "shaders/ascii.frag")), columns_(columns), rows_(rows) {
+      shader_(LoadShader(nullptr, resources::find("shaders/ascii.frag").string().c_str())),
+      columns_(columns), rows_(rows) {
   scene_texture_location_ = GetShaderLocation(shader_, "sceneTexture");
   glyph_atlas_location_ = GetShaderLocation(shader_, "glyphAtlas");
   grid_size_location_ = GetShaderLocation(shader_, "gridSize");

@@ -29,3 +29,6 @@ CMakeUserPresets.json
 
 # Curated application screenshots are intentionally versioned.
 !/docs/gallery/*.png
+
+# Original application branding supplied for distribution.
+!/Bettabyte.png

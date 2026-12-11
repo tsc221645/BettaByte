@@ -1,5 +1,7 @@
 # BettaByte
 
+<img src="Bettabyte.png" width="160" alt="BettaByte logo">
+
 BettaByte is a native, offline desktop aquarium simulation built around a real-time 3D scene and a GPU-first ASCII presentation pipeline. The project targets Windows and Linux and is designed to remain lightweight enough for continuous background use.
 
 [![BettaByte ASCII aquarium](docs/gallery/aquarium.png)](docs/gallery/README.md)
@@ -10,6 +12,9 @@ clock styles, and settings screenshots. Press F12 in the application to save a c
 ## Features
 
 - Native C++20 application using raylib and OpenGL 3.3.
+- Windows application and installer icons, plus a dedicated [Lively wallpaper mode](docs/development/wallpaper.md).
+- [Monitor selection and independent aquarium profiles](docs/development/multi-monitor.md), with a Windows launcher and multi-monitor screen saver.
+- Optional continuous aquarium across the desktop, with a fish that swims between monitors (`--span` or F11).
 - Real-time 3D rendering through an off-screen framebuffer.
 - GLSL ASCII post-processing with a runtime-generated glyph atlas.
 - Luminance-based glyph selection using the traditional ` .:-=+*#%@` character set.
@@ -61,7 +66,8 @@ cmake --preset debug -DBETTABYTE_FETCH_RAYLIB=OFF
 
 ## Run
 
-Run the executable from the repository root so it can resolve the shader files:
+Run the executable from the repository root, or open it directly from its packaged
+folder. Shaders and built-in presets are located relative to the executable:
 
 ```powershell
 .\build\debug\bettabyte.exe
@@ -79,7 +85,18 @@ The test suite currently contains lightweight unit tests and will grow with the 
 
 ## Configuration
 
+To install the animated desktop wallpaper, follow the [Lively installation guide](docs/development/wallpaper.md).
+Use Lively's free GitHub installer edition; the Store/MSIX edition cannot import BettaByte.
+The guide covers import, spanning monitors, settings, updates, and the MSIX error.
+
+For portable packages, installers, and Windows screen saver modes, see the
+[distribution guide](docs/development/distribution.md).
+
 The application interface is in English.
+
+Community participation follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Report vulnerabilities using the [security policy](SECURITY.md); use GitHub's
+issue forms for ordinary bugs and feature requests.
 
 Press **Esc** to open the settings panel. Preview fish colors, size, swimming,
 ASCII rendering, clock appearance, and display settings immediately. **Save**
@@ -118,6 +135,9 @@ docs/      Requirements, architecture, ADRs, and development guidance
 Read the relevant documentation in [`docs/`](docs/) before changing architecture or adding dependencies. Use the CMake presets, keep simulation logic independent from graphics APIs, preserve deterministic behavior for fixed seeds, and document measurable performance results.
 
 Formatting and static-analysis configuration is provided through [`.clang-format`](.clang-format), [`.clang-tidy`](.clang-tidy), and the GitHub Actions workflow.
+
+Maintainers can use the [release commands](docs/development/releases.md) to generate
+packages, create a draft GitHub release, and publish it after review.
 
 ## Contributing
 

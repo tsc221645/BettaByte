@@ -28,11 +28,21 @@ int main() {
   try {
     const auto file = directory / "settings.json";
     cfg::Settings crowded;
+    crowded.display.monitor = 999;
     crowded.plants.items.resize(40);
     cfg::validate(crowded);
+    check(crowded.display.monitor == 63, "Invalid monitor index was not bounded");
     check(crowded.plants.items.size() == 24, "Plant instance limit was not enforced");
     check(cfg::load(file).settings == cfg::Settings{}, "Missing file must use defaults");
     cfg::Settings expected;
+    check(cfg::profile_settings_path("../outside").empty(), "Profile allowed path traversal");
+    check(cfg::profile_settings_path("").empty(), "Empty profile was accepted");
+    for (const auto *reserved : {"CON", "nul", "PRN", "AuX", "COM1", "lpt9"})
+      check(cfg::profile_settings_path(reserved).empty(), "Windows device profile was accepted");
+    check(cfg::profile_settings_path("monitor-2").filename() == "monitor-2.json",
+          "Profile path was not isolated");
+    expected.display.monitor = 2;
+    expected.display.span_monitors = true;
     expected.clock.format24 = true;
     expected.clock.position = 3;
     expected.clock.style = 3;
@@ -71,6 +81,7 @@ int main() {
     check(loaded.valid && loaded.settings.fish.size == 0.5F && !loaded.settings.clock.enabled,
           "Partial configuration failed");
     check(loaded.settings.ascii == cfg::Settings{}.ascii, "Missing section lost defaults");
+    check(loaded.settings.display.monitor == -1, "Old configuration forced monitor placement");
     check(loaded.settings.fish.roaming == 0.9F, "Older configuration lost roaming default");
     {
       std::ofstream stream(file);
@@ -153,6 +164,14 @@ int main() {
       stream << std::string(65537, ' ');
     }
     check(!cfg::load(file).valid, "Oversized file accepted");
+    {
+      std::ofstream stream(file);
+      stream << "{\"unknown\":" << std::string(10000, '[') << '0' << std::string(10000, ']') << '}';
+    }
+    const auto deep = cfg::load(file);
+    check(!deep.valid && deep.settings == cfg::Settings{} &&
+              deep.message.find("nesting") != std::string::npos,
+          "Deeply nested configuration was not rejected safely");
     {
       std::ofstream stream(directory / "blocked");
       stream << "not a directory";

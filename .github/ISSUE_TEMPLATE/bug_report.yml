@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a reproducible application, rendering, or installation problem.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "For vulnerabilities, follow SECURITY.md. Do not post secrets or personal files."
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Include the release version or full commit hash and installation source.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS/version, GPU/driver, display scaling and monitors; compiler if built locally.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include relevant settings or a minimal preset with private paths removed.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs and screenshots
+      description: Include the exit code for startup failures. Remove personal information.

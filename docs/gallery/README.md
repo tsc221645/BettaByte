@@ -8,6 +8,13 @@ positioned. The application clock shows local wall time at capture.
 
 ![ASCII Halfmoon with Butterfly colors at 12 simulated seconds](aquarium.png)
 
+## One aquarium across two monitors
+
+One native window and one simulation across a 3840x1080 desktop. The fish can cross
+the center boundary between screens. Use F11 or the Display toggle to enter this mode.
+
+![Continuous aquarium across two monitors](spanning.png)
+
 ## Swimming across the view
 
 Same settings and seed, at 24 and 40 simulated seconds:
@@ -18,6 +25,11 @@ Same settings and seed, at 24 and 40 simulated seconds:
 ## Live settings
 
 ![Translucent native settings panel with a Crowntail betta](settings.png)
+
+The native Display panel includes monitor selection and the Windows launcher for
+independent aquariums. This panel capture uses a plain test background.
+
+![Native Display panel with multi-monitor controls](monitors.png)
 
 ## Varieties, pigment patterns, and clocks
 

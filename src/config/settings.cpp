@@ -1,6 +1,7 @@
 #include "config/settings.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -107,6 +108,7 @@ void validate(Settings &s) {
   s.clock.position = std::clamp(s.clock.position, 0, 3);
   s.clock.style = std::clamp(s.clock.style, 0, clock_style_count - 1);
   s.display.fps = std::clamp(s.display.fps, 15, 120);
+  s.display.monitor = std::clamp(s.display.monitor, -1, 63);
   range(s.display.menu_opacity, 0.2F, 0.9F, 0.55F);
   s.display.internal_height = std::clamp(s.display.internal_height, 180, 1080);
   for (auto *c : {&s.fish.body, &s.fish.fins, &s.fish.accent, &s.ascii.tint, &s.clock.primary,
@@ -131,6 +133,21 @@ std::filesystem::path user_settings_path() {
   return std::filesystem::temp_directory_path() / "bettabyte" / "settings.json";
 }
 
+std::filesystem::path profile_settings_path(const std::string &name) {
+  if (name.empty() || name.size() > 64 ||
+      name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_") !=
+          std::string::npos)
+    return {};
+  auto upper = name;
+  std::transform(upper.begin(), upper.end(), upper.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+  if (upper == "CON" || upper == "PRN" || upper == "AUX" || upper == "NUL" ||
+      (upper.size() == 4 && (upper.starts_with("COM") || upper.starts_with("LPT")) &&
+       upper[3] >= '1' && upper[3] <= '9'))
+    return {};
+  return user_settings_path().parent_path() / "profiles" / (name + ".json");
+}
+
 LoadResult load(const std::filesystem::path &path, bool required) {
   LoadResult result;
   try {
@@ -142,7 +159,19 @@ LoadResult load(const std::filesystem::path &path, bool required) {
     if (std::filesystem::file_size(path) > 65536)
       throw std::runtime_error("Configuration exceeds 64 KiB");
     std::ifstream input(path);
-    const auto root = json::parse(input);
+    if (!input)
+      throw std::runtime_error("Could not open configuration");
+    // Bound the actual read too: the file may grow after the metadata check.
+    std::string contents(65537, '\0');
+    input.read(contents.data(), static_cast<std::streamsize>(contents.size()));
+    contents.resize(static_cast<std::size_t>(input.gcount()));
+    if (contents.size() > 65536)
+      throw std::runtime_error("Configuration exceeds 64 KiB");
+    const auto root = json::parse(contents, [](int depth, json::parse_event_t, json &) {
+      if (depth > 64)
+        throw std::runtime_error("Configuration nesting exceeds 64 levels");
+      return true;
+    });
     if (!root.is_object())
       throw std::runtime_error("Expected a JSON object");
     if (root.contains("schema_version") && root["schema_version"] != 1)
@@ -246,6 +275,8 @@ LoadResult load(const std::filesystem::path &path, bool required) {
     read_color(clock, "primary", s.clock.primary, repaired);
     read_color(clock, "secondary", s.clock.secondary, repaired);
     read(display, "fps", s.display.fps, repaired);
+    read(display, "monitor", s.display.monitor, repaired);
+    read(display, "span_monitors", s.display.span_monitors, repaired);
     read(display, "menu_opacity", s.display.menu_opacity, repaired);
     read(display, "internal_height", s.display.internal_height, repaired);
     read_color(display, "background", s.display.background, repaired);
@@ -310,6 +341,8 @@ bool save(const std::filesystem::path &path, const Settings &input, std::string 
                  {"secondary", hex(s.clock.secondary)}}},
                {"display",
                 {{"fps", s.display.fps},
+                 {"monitor", s.display.monitor},
+                 {"span_monitors", s.display.span_monitors},
                  {"menu_opacity", s.display.menu_opacity},
                  {"internal_height", s.display.internal_height},
                  {"background", hex(s.display.background)}}}};

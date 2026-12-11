@@ -29,6 +29,11 @@ option(BETTABYTE_GRAPHICS_TESTS "Run optional settings interaction test (require
 
 find_package(raylib 5.5 QUIET)
 if(NOT raylib_FOUND AND BETTABYTE_FETCH_RAYLIB)
+  # BettaByte uses only raylib's built-in bitmap font. Exclude the unneeded
+  # TTF/BDF loaders and font atlas generator (CVE-2025-15533 / CVE-2025-15534).
+  set(CUSTOMIZE_BUILD ON CACHE BOOL "Customize bundled raylib" FORCE)
+  set(SUPPORT_FILEFORMAT_TTF OFF CACHE BOOL "No external TrueType fonts" FORCE)
+  set(SUPPORT_FILEFORMAT_BDF OFF CACHE BOOL "No external BDF fonts" FORCE)
   set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
   set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
   FetchContent_Declare(
@@ -47,6 +52,7 @@ endif()
 add_executable(bettabyte
   src/main.cpp
   src/core/application.cpp
+  src/core/screensaver.cpp
   src/core/application.h
   src/core/version.h
   src/ui/settings_panel.cpp
@@ -76,6 +82,10 @@ if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 endif()
 
 if(WIN32)
+  enable_language(RC)
+  configure_file(packaging/windows/app.rc.in generated/app.rc @ONLY)
+  target_sources(bettabyte PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated/app.rc")
+  set_target_properties(bettabyte PROPERTIES WIN32_EXECUTABLE TRUE)
   target_link_libraries(bettabyte PRIVATE winmm)
 endif()
 
@@ -145,8 +155,41 @@ else()
   target_compile_options(bettabyte_config PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
 endif()
 
-install(TARGETS bettabyte RUNTIME DESTINATION bin)
-install(DIRECTORY presets DESTINATION share/bettabyte)
-install(DIRECTORY shaders DESTINATION share/bettabyte)
-install(FILES LICENSE THIRD_PARTY_NOTICES.md DESTINATION share/bettabyte/licenses)
-install(FILES "${json_SOURCE_DIR}/LICENSE.MIT" DESTINATION share/bettabyte/licenses RENAME nlohmann-json-LICENSE.MIT)
+configure_file(packaging/LivelyInfo.json.in generated/LivelyInfo.json @ONLY)
+add_custom_command(TARGET bettabyte POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/Bettabyte.png" "$<TARGET_FILE_DIR:bettabyte>/Bettabyte.png"
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_BINARY_DIR}/generated/LivelyInfo.json" "$<TARGET_FILE_DIR:bettabyte>/LivelyInfo.json"
+  COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/shaders" "$<TARGET_FILE_DIR:bettabyte>/shaders"
+  COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/presets" "$<TARGET_FILE_DIR:bettabyte>/presets")
+if(WIN32)
+  install(TARGETS bettabyte RUNTIME DESTINATION . COMPONENT Runtime)
+  install(FILES "$<TARGET_FILE:bettabyte>" DESTINATION . RENAME BettaByte.scr COMPONENT Runtime)
+  install(DIRECTORY presets shaders DESTINATION . COMPONENT Runtime)
+  install(FILES Bettabyte.png Bettabyte.ico "${CMAKE_CURRENT_BINARY_DIR}/generated/LivelyInfo.json" DESTINATION . COMPONENT Runtime)
+  install(PROGRAMS scripts/start-multimonitor.ps1 DESTINATION . COMPONENT Runtime)
+else()
+  install(TARGETS bettabyte RUNTIME DESTINATION bin COMPONENT Runtime)
+  install(DIRECTORY presets shaders DESTINATION share/bettabyte COMPONENT Runtime)
+  install(FILES Bettabyte.png DESTINATION share/bettabyte COMPONENT Runtime)
+endif()
+install(FILES LICENSE THIRD_PARTY_NOTICES.md DESTINATION share/bettabyte/licenses COMPONENT Runtime)
+install(FILES "${json_SOURCE_DIR}/LICENSE.MIT" DESTINATION share/bettabyte/licenses RENAME nlohmann-json-LICENSE.MIT COMPONENT Runtime)
+if(EXISTS "${raylib_SOURCE_DIR}/LICENSE")
+  install(FILES "${raylib_SOURCE_DIR}/LICENSE" DESTINATION share/bettabyte/licenses RENAME raylib-LICENSE COMPONENT Runtime)
+endif()
+set(CPACK_PACKAGE_NAME BettaByte)
+set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
+set(CPACK_PACKAGE_VENDOR "BettaByte contributors")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE")
+set(CPACK_PACKAGE_FILE_NAME "BettaByte-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
+set(CPACK_GENERATOR ZIP)
+set(CPACK_INSTALL_CMAKE_PROJECTS "${CMAKE_BINARY_DIR};BettaByte;Runtime;/")
+set(CPACK_NSIS_DISPLAY_NAME BettaByte)
+set(CPACK_NSIS_PACKAGE_NAME BettaByte)
+set(CPACK_NSIS_MUI_ICON "${CMAKE_SOURCE_DIR}/Bettabyte.ico")
+set(CPACK_NSIS_MUI_UNIICON "${CMAKE_SOURCE_DIR}/Bettabyte.ico")
+set(CPACK_NSIS_INSTALLED_ICON_NAME "bettabyte.exe")
+set(CPACK_NSIS_EXECUTABLES_DIRECTORY ".")
+set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
+set(CPACK_PACKAGE_EXECUTABLES "bettabyte;BettaByte")
+include(CPack)

@@ -58,6 +58,8 @@ struct Settings {
     float menu_opacity = 0.55F;
     Rgb background{0, 0, 0};
     int fps = 60, internal_height = 540;
+    int monitor = -1; // -1 keeps automatic window placement; otherwise zero-based.
+    bool span_monitors = false;
     bool operator==(const Display &) const = default;
   } display;
   bool operator==(const Settings &) const = default;
@@ -69,6 +71,8 @@ struct LoadResult {
   bool valid = true;
 };
 std::filesystem::path user_settings_path();
+// Restrict profile names to portable filename characters; never accept paths.
+std::filesystem::path profile_settings_path(const std::string &name);
 LoadResult load(const std::filesystem::path &path, bool required = false);
 bool save(const std::filesystem::path &path, const Settings &settings, std::string &error);
 void validate(Settings &settings);

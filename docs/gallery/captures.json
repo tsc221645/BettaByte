@@ -1,106 +1,126 @@
-﻿{
-    "captured_at_utc":  "2026-12-10T16:17:01.7046976Z",
-    "source_revision":  "952b30cefabad885b852ebe3449643f0147627aa",
-    "source_has_uncommitted_changes":  true,
-    "configuration":  "debug",
-    "note":  "Actual native application/test renders. Clock in application shots uses local wall time. No desktop screenshot or reference photograph is included.",
-    "captures":  [
-                     {
-                         "file":  "aquarium.png",
-                         "kind":  "application",
-                         "preset":  "colors/butterfly",
-                         "seed":  1337,
-                         "simulated_seconds":  12,
-                         "settings_panel":  false,
-                         "sha256":  "316aec2d0a457970c201615ff6b586153db7321152cf5f1d364e5a89e0acc1f0"
-                     },
-                     {
-                         "file":  "swimming-24s.png",
-                         "kind":  "application",
-                         "preset":  "colors/butterfly",
-                         "seed":  1337,
-                         "simulated_seconds":  24,
-                         "settings_panel":  false,
-                         "sha256":  "e9a6e8c51b9887e2e88e5e47c904af72499f9f7d9e7ff6f4db46f832aefc27e7"
-                     },
-                     {
-                         "file":  "swimming-40s.png",
-                         "kind":  "application",
-                         "preset":  "colors/butterfly",
-                         "seed":  1337,
-                         "simulated_seconds":  40,
-                         "settings_panel":  false,
-                         "sha256":  "63e3e8f19bb8b618d190d1214d10e8898904c5a295e7a08727a890fdf3d5b1eb"
-                     },
-                     {
-                         "file":  "settings.png",
-                         "kind":  "application",
-                         "preset":  "varieties/crowntail",
-                         "seed":  1337,
-                         "simulated_seconds":  12,
-                         "settings_panel":  true,
-                         "sha256":  "594ecac63e866e8b12ee50ab36765c8cabec42df41fe4656080a6e8f721ee651"
-                     },
-                     {
-                         "file":  "clock-terminal.png",
-                         "kind":  "application",
-                         "preset":  "clocks/terminal",
-                         "seed":  1337,
-                         "simulated_seconds":  24,
-                         "settings_panel":  false,
-                         "sha256":  "387239cbf21de700c2b63b337dc37f7a39f3c91103b8a7d548aea9aaeaed672f"
-                     },
-                     {
-                         "file":  "clock-pixel.png",
-                         "kind":  "application",
-                         "preset":  "clocks/pixel",
-                         "seed":  1337,
-                         "simulated_seconds":  40,
-                         "settings_panel":  false,
-                         "sha256":  "0bd0aea8c946718c42f2a175c2ca8a5b312ce78dfe33de00b91ce867a67529b4"
-                     },
-                     {
-                         "file":  "planted-aquarium.png",
-                         "kind":  "application",
-                         "preset":  "plants/showcase",
-                         "seed":  1337,
-                         "simulated_seconds":  24,
-                         "settings_panel":  false,
-                         "sha256":  "86b074a24bde14fc6cb32a15dde5717ac67ff67ae491b3a41b526bd641b2b240"
-                     },
-                     {
-                         "file":  "mystery.png",
-                         "kind":  "application",
-                         "preset":  "mystery",
-                         "seed":  1337,
-                         "simulated_seconds":  12,
-                         "settings_panel":  false,
-                         "sha256":  "e359addea44306e82e6ee7a312815f1a6373b0c175ebca31ecb4451c8ada7662"
-                     },
-                     {
-                         "file":  "varieties.png",
-                         "kind":  "rendered variety comparison",
-                         "sha256":  "c3f1600a0d03c43097561796ab66cd7afac7dff73c564ce5129775b1179a9d1a"
-                     },
-                     {
-                         "file":  "colors.png",
-                         "kind":  "rendered pigment comparison",
-                         "sha256":  "ec67c01270344d4e80f58a22e4e316cff817db610d8f525eb5c6401e3da72afa"
-                     },
-                     {
-                         "file":  "clocks.png",
-                         "kind":  "six rendered clock styles at 22:08:35 on 2026-12-10",
-                         "sha256":  "dc33642bf3a01dd1a475eaff6717b73db4a8e340d6de4736fd2d961df07d31bd"
-                     },
-                     {
-                         "file":  "plants.png",
-                         "kind":  "eight original procedural plant forms rendered through ASCII",
-                         "sha256":  "f84597e7e7354349114dc960f7292162c2835e49bb88d561eede08daef8ae846"
-                     },
-                     {
-                         "file":  "rolls.png",
-                         "kind":  "four fixed longitudinal roll poses rendered through ASCII",
-                         "sha256":  "46018661f760f862139cf54894d34609e3cb1782520fe1e15f4dfac57d5a3406"
-                     }
-                 ]
+{
+  "captured_at_utc": "2026-12-10T16:17:01.7046976Z",
+  "source_revision": "952b30cefabad885b852ebe3449643f0147627aa",
+  "source_has_uncommitted_changes": true,
+  "configuration": "debug",
+  "note": "Actual native application/test renders. Clock in application shots uses local wall time. No desktop screenshot or reference photograph is included.",
+  "captures": [
+    {
+      "file": "aquarium.png",
+      "kind": "application",
+      "preset": "colors/butterfly",
+      "seed": 1337,
+      "simulated_seconds": 12,
+      "settings_panel": false,
+      "sha256": "316aec2d0a457970c201615ff6b586153db7321152cf5f1d364e5a89e0acc1f0"
+    },
+    {
+      "file": "swimming-24s.png",
+      "kind": "application",
+      "preset": "colors/butterfly",
+      "seed": 1337,
+      "simulated_seconds": 24,
+      "settings_panel": false,
+      "sha256": "e9a6e8c51b9887e2e88e5e47c904af72499f9f7d9e7ff6f4db46f832aefc27e7"
+    },
+    {
+      "file": "swimming-40s.png",
+      "kind": "application",
+      "preset": "colors/butterfly",
+      "seed": 1337,
+      "simulated_seconds": 40,
+      "settings_panel": false,
+      "sha256": "63e3e8f19bb8b618d190d1214d10e8898904c5a295e7a08727a890fdf3d5b1eb"
+    },
+    {
+      "file": "settings.png",
+      "kind": "application",
+      "preset": "varieties/crowntail",
+      "seed": 1337,
+      "simulated_seconds": 12,
+      "settings_panel": true,
+      "sha256": "594ecac63e866e8b12ee50ab36765c8cabec42df41fe4656080a6e8f721ee651"
+    },
+    {
+      "file": "clock-terminal.png",
+      "kind": "application",
+      "preset": "clocks/terminal",
+      "seed": 1337,
+      "simulated_seconds": 24,
+      "settings_panel": false,
+      "sha256": "387239cbf21de700c2b63b337dc37f7a39f3c91103b8a7d548aea9aaeaed672f"
+    },
+    {
+      "file": "clock-pixel.png",
+      "kind": "application",
+      "preset": "clocks/pixel",
+      "seed": 1337,
+      "simulated_seconds": 40,
+      "settings_panel": false,
+      "sha256": "0bd0aea8c946718c42f2a175c2ca8a5b312ce78dfe33de00b91ce867a67529b4"
+    },
+    {
+      "file": "planted-aquarium.png",
+      "kind": "application",
+      "preset": "plants/showcase",
+      "seed": 1337,
+      "simulated_seconds": 24,
+      "settings_panel": false,
+      "sha256": "86b074a24bde14fc6cb32a15dde5717ac67ff67ae491b3a41b526bd641b2b240"
+    },
+    {
+      "file": "mystery.png",
+      "kind": "application",
+      "preset": "mystery",
+      "seed": 1337,
+      "simulated_seconds": 12,
+      "settings_panel": false,
+      "sha256": "e359addea44306e82e6ee7a312815f1a6373b0c175ebca31ecb4451c8ada7662"
+    },
+    {
+      "file": "varieties.png",
+      "kind": "rendered variety comparison",
+      "sha256": "c3f1600a0d03c43097561796ab66cd7afac7dff73c564ce5129775b1179a9d1a"
+    },
+    {
+      "file": "colors.png",
+      "kind": "rendered pigment comparison",
+      "sha256": "ec67c01270344d4e80f58a22e4e316cff817db610d8f525eb5c6401e3da72afa"
+    },
+    {
+      "file": "clocks.png",
+      "kind": "six rendered clock styles at 22:08:35 on 2026-12-10",
+      "sha256": "dc33642bf3a01dd1a475eaff6717b73db4a8e340d6de4736fd2d961df07d31bd"
+    },
+    {
+      "file": "plants.png",
+      "kind": "eight original procedural plant forms rendered through ASCII",
+      "sha256": "f84597e7e7354349114dc960f7292162c2835e49bb88d561eede08daef8ae846"
+    },
+    {
+      "file": "rolls.png",
+      "kind": "four fixed longitudinal roll poses rendered through ASCII",
+      "sha256": "46018661f760f862139cf54894d34609e3cb1782520fe1e15f4dfac57d5a3406"
+    },
+    {
+      "file": "monitors.png",
+      "kind": "native Display panel with monitor selection, independent launcher and continuous aquarium toggle",
+      "sha256": "be3fd440c610ebd6d14650e59c777f2ad20c708d68fd50b6a4bd7f0251553b72",
+      "captured_at_utc": "2026-12-10T17:57:34.299989+00:00",
+      "source_revision": "5eaef5acf9773c1f8472dfb3dbb5d1bae9ba4a74",
+      "source_has_uncommitted_changes": true
+    },
+    {
+      "file": "spanning.png",
+      "kind": "one native 3840x1080 aquarium spanning two monitors",
+      "sha256": "db619b6b366b4f46e764afcc6ffdf477e64d19329012a46aef8a038420cff032",
+      "captured_at_utc": "2026-12-10T17:57:34.331540+00:00",
+      "source_revision": "5eaef5acf9773c1f8472dfb3dbb5d1bae9ba4a74",
+      "source_has_uncommitted_changes": true,
+      "preset": "plants/showcase",
+      "seed": 1337,
+      "simulated_seconds": 40,
+      "span_monitors": true
+    }
+  ]
 }

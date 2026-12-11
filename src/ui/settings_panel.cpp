@@ -1,4 +1,5 @@
 #include "ui/settings_panel.h"
+#include "core/resources.h"
 #include "fish/color_presets.h"
 #include "ui/clock.h"
 
@@ -19,11 +20,22 @@ bool draw_button(Rectangle bounds, const char *label, bool enabled, float opacit
   return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 config::Rgb &color_field(config::Settings &settings, int index) {
-  const std::array<config::Rgb *, 7> colors{&settings.fish.body,       &settings.fish.fins,
-                                            &settings.ascii.tint,      &settings.clock.primary,
-                                            &settings.clock.secondary, &settings.display.background,
-                                            &settings.fish.accent};
-  return *colors[static_cast<std::size_t>(index)];
+  switch (index) {
+  case 1:
+    return settings.fish.fins;
+  case 2:
+    return settings.ascii.tint;
+  case 3:
+    return settings.clock.primary;
+  case 4:
+    return settings.clock.secondary;
+  case 5:
+    return settings.display.background;
+  case 6:
+    return settings.fish.accent;
+  default:
+    return settings.fish.body;
+  }
 }
 } // namespace
 void SettingsPanel::toggle(config::Settings &settings) {
@@ -213,7 +225,31 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
     color("Seconds", 4);
     toggle("Show date", s.clock.date);
     break;
-  case 4:
+  case 4: {
+    const int count = GetMonitorCount();
+    const auto label = s.display.monitor < 0
+                           ? std::string("Monitor: automatic")
+                           : "Monitor: " + std::to_string(s.display.monitor + 1) +
+                                 (s.display.monitor < count
+                                      ? " / " + std::string(GetMonitorName(s.display.monitor))
+                                      : " / unavailable (using primary)");
+    if (button({x + 18, row, 490, 23}, label.c_str())) {
+      s.display.monitor = s.display.monitor + 1 >= count ? -1 : s.display.monitor + 1;
+      s.display.span_monitors = false;
+    }
+    row += 27;
+    const auto profile =
+        save_path.filename() == "settings.json" ? std::string("main") : save_path.stem().string();
+    DrawText(("Settings profile: " + profile).c_str(), static_cast<int>(x) + 18,
+             static_cast<int>(row), 12, text);
+    row += 25;
+  }
+#ifdef _WIN32
+    if (button({x + 18, row, 490, 23}, "Save & open one aquarium per monitor"))
+      open_monitors = true;
+    row += 27;
+#endif
+    toggle("One aquarium across all monitors", s.display.span_monitors);
     integer("Target FPS", s.display.fps, 15, 120);
     integer("Internal render height", s.display.internal_height, 180, 1080);
     slider("Menu opacity", s.display.menu_opacity, 0.2F, 0.9F);
@@ -320,7 +356,7 @@ void SettingsPanel::draw(config::Settings &s, const std::filesystem::path &save_
   constexpr const char *presets[]{"midnight", "crimson", "ghost", "terminal", "natural", "galaxy"};
   if (button({x + 258, footer + 48, 250, 28}, TextFormat("Preset: %s", presets[preset_index_]))) {
     const auto result = config::load(
-        std::filesystem::path("presets") / (std::string(presets[preset_index_]) + ".json"), true);
+        resources::find("presets") / (std::string(presets[preset_index_]) + ".json"), true);
     if (result.valid) {
       s = result.settings;
       message = std::string("Previewing preset: ") + presets[preset_index_] + ".";

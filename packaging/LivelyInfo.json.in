@@ -1,0 +1,14 @@
+{
+  "AppVersion": "1.3.0.0",
+  "Title": "BettaByte",
+  "Thumbnail": "Bettabyte.png",
+  "Preview": null,
+  "Desc": "BettaByte @PROJECT_VERSION@: a native ASCII aquarium with configurable betta fish, plants and clocks.",
+  "Author": "BettaByte contributors",
+  "License": "MIT",
+  "Contact": "https://github.com/tsc221645/BettaByte",
+  "Type": 0,
+  "FileName": "bettabyte.exe",
+  "Arguments": "--wallpaper",
+  "IsAbsolutePath": false
+}

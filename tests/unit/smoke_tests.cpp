@@ -7,10 +7,27 @@
 #include <cmath>
 #include <iostream>
 
+#include "core/desktop_layout.h"
 #include "core/version.h"
 #include "simulation/fish_simulation.h"
 
 int main() {
+  using bettabyte::DesktopBounds;
+  const std::array<DesktopBounds, 3> monitors{
+      {{-1920, 0, 1920, 1080}, {0, 0, 2560, 1440}, {0, -1200, 1920, 1200}}};
+  assert((bettabyte::desktop_bounds(monitors) == DesktopBounds{-1920, -1200, 4480, 2640}));
+  assert((bettabyte::desktop_bounds({}) == DesktopBounds{}));
+  bettabyte::simulation::FishSimulation wide(1337U);
+  bettabyte::config::Settings wide_settings;
+  wide_settings.fish.roaming = 1;
+  wide.configure(wide_settings.fish, {-9, -2, -0.8F}, {9, 2, 0.8F});
+  float leftmost = 0, rightmost = 0;
+  for (int i = 0; i < 36000; ++i) {
+    wide.update(1.0F / 60.0F);
+    leftmost = std::min(leftmost, wide.fish().position.x);
+    rightmost = std::max(rightmost, wide.fish().position.x);
+  }
+  assert(leftmost < -4 && rightmost > 4); // One fish explores both halves of the desktop.
   assert(bettabyte::kMajorVersion == 0);
   assert(bettabyte::kMinorVersion == 1);
   assert(bettabyte::kPatchVersion == 0);

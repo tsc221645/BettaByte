@@ -175,6 +175,10 @@ identical seeds and simulation times do not guarantee identical image bytes.
 
 ## Verification
 
+Imported configurations are limited to 64 KiB, including the actual bytes read,
+and at most 64 levels of JSON nesting. Excessively deep input is rejected before
+building an unbounded object tree. Invalid files fall back to defaults with a diagnostic.
+
 Run `ctest --preset debug` for deterministic simulation and configuration tests.
 Assertions in the simulation executable now run in Release as well. Configuration
 tests cover partial files, types/ranges, malformed/future/oversized files, round trips,
